@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif+Devanagari:wght@500;600;700&display=swap');
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --font-serif: "Noto Serif Devanagari", "Noto Serif", Georgia, serif;
+  --font-sans: "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #fdfcf9;
+  --surface: #ffffff;
+  --surface-alt: #eef4ea;
+  --text: #1c2420;
+  --dim: #5c6a60;
+  --border: #dce5d8;
+  --accent: #14532d;
+  --on-accent: #ffffff;
+  --accent-soft: #e3efe0;
+  --warn: #b45309;
+  --warn-soft: #fdf0dd;
+  --bad: #b91c1c;
+  --bad-soft: #fbe7e7;
+  --radius: 16px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface-alt);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101511;
+    --surface: #1a211b;
+    --surface-alt: #232d24;
+    --text: #eef3ec;
+    --dim: #a3b3a6;
+    --border: #33402f;
+    --accent: #4ade80;
+    --on-accent: #0c2413;
+    --accent-soft: #22331f;
+    --warn: #fbbf24;
+    --warn-soft: #3a2c12;
+    --bad: #f87171;
+    --bad-soft: #3d1a1a;
+  }
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* Phone tap targets: generous for elderly hands. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.75rem;
+  }
+}
+
+/* The rubber-stamp proof mark on a confirmed dose. */
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  padding: 0.15rem 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transform: rotate(-2deg);
+}

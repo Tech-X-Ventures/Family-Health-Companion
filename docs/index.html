@@ -1,0 +1,1713 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Family Health Companion — परिवार स्वास्थ्य साथी</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#edf4f0;
+        --bg-soft:#e2eee7;
+        --surface:#ffffff;
+        --surface-2:#f4f9f6;
+        --ink:#122e26;
+        --muted:#57706599;
+        --muted-solid:#577065;
+        --line:#d3e2da;
+        --brand:#0b7a55;
+        --brand-deep:#07503a;
+        --brand-soft:#dff2e8;
+        --accent:#e07b12;
+        --accent-soft:#fdeeda;
+        --danger:#bf3524;
+        --danger-soft:#fbe7e3;
+        --warn:#a86a06;
+        --warn-soft:#fdf0d3;
+        --ok:#0b7a55;
+        --ok-soft:#dff2e8;
+        --shadow:0 10px 30px rgba(9,60,44,.10);
+        --shadow-sm:0 2px 10px rgba(9,60,44,.08);
+        --radius:18px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0c1613;
+          --bg-soft:#101e19;
+          --surface:#15241e;
+          --surface-2:#1a2c25;
+          --ink:#e8f3ee;
+          --muted-solid:#9db8ac;
+          --line:#2a4238;
+          --brand:#2fbf8f;
+          --brand-deep:#7fe3c0;
+          --brand-soft:#173a2e;
+          --accent:#f2a54a;
+          --accent-soft:#3a2a12;
+          --danger:#ff8a76;
+          --danger-soft:#3d1d16;
+          --warn:#f2c14e;
+          --warn-soft:#38300f;
+          --ok:#2fbf8f;
+          --ok-soft:#173a2e;
+          --shadow:0 10px 30px rgba(0,0,0,.45);
+          --shadow-sm:0 2px 10px rgba(0,0,0,.35);
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;
+        font-family:"Mukta",system-ui,-apple-system,"Segoe UI",sans-serif;
+        background:var(--bg);
+        color:var(--ink);
+        font-size:17px;
+        line-height:1.5;
+        padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.75rem}
+      input[type="file"]{min-height:0}
+      h1,h2,h3{line-height:1.25;margin:0}
+      .serif{font-family:"Tiro Devanagari Hindi","Mukta",serif}
+
+      /* ---------- Header ---------- */
+      header.topbar{
+        background:linear-gradient(135deg,#07503a 0%,#0b7a55 58%,#0d8a5f 100%);
+        color:#fff;
+        padding:20px 16px 64px;
+        position:relative;
+        overflow:hidden;
+      }
+      header.topbar::after{
+        content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;
+        background:rgba(255,255,255,.08);
+      }
+      header.topbar::before{
+        content:"";position:absolute;right:60px;bottom:-110px;width:190px;height:190px;border-radius:50%;
+        background:rgba(255,255,255,.06);
+      }
+      .topbar-in{max-width:1080px;margin:0 auto;position:relative;z-index:1}
+      .toprow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+      .appname{font-size:clamp(26px,5.4vw,38px);font-weight:800;letter-spacing:.2px}
+      .tagline{opacity:.88;font-size:15.5px;margin-top:2px;max-width:560px}
+      .langtoggle{display:flex;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px;gap:4px}
+      .langtoggle button{
+        border:0;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:15px;
+        padding:6px 16px;border-radius:999px;cursor:pointer;min-height:2.4rem;
+      }
+      .langtoggle button.active{background:#fff;color:#07503a}
+      .speakbar{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+      .speak-btn{
+        display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;font:inherit;font-weight:800;
+        background:#ffb03a;color:#3d2703;padding:12px 20px;border-radius:999px;font-size:17px;
+        box-shadow:0 6px 18px rgba(0,0,0,.25);
+      }
+      .speak-btn:active{transform:scale(.98)}
+      .speak-btn svg{width:22px;height:22px;flex:none}
+      .today-chip{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:10px 16px;border-radius:999px;font-weight:600;font-size:15px}
+
+      /* ---------- Nav ---------- */
+      nav.tabs{
+        max-width:1080px;margin:-38px auto 0;padding:0 16px;position:relative;z-index:2;
+      }
+      .tabs-in{
+        background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);
+        display:flex;gap:4px;padding:8px;overflow-x:auto;scrollbar-width:none;
+      }
+      .tabs-in::-webkit-scrollbar{display:none}
+      .tab{
+        flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;
+        font:inherit;font-weight:700;font-size:14.5px;color:var(--muted-solid);padding:9px 12px;border-radius:12px;cursor:pointer;position:relative;
+      }
+      .tab svg{width:22px;height:22px}
+      .tab.active{background:var(--brand-soft);color:var(--brand-deep)}
+      .tab .bdg{
+        position:absolute;top:4px;right:8px;background:var(--danger);color:#fff;font-size:11.5px;font-weight:800;
+        min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px;
+      }
+
+      main{max-width:1080px;margin:0 auto;padding:22px 16px 40px}
+      .view{display:none}
+      .view.active{display:block}
+      .view h2.vtitle{font-size:24px;font-weight:800;margin-bottom:4px}
+      .vsub{color:var(--muted-solid);margin:0 0 18px;font-size:15.5px}
+
+      /* ---------- Cards & layout ---------- */
+      .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:18px}
+      .grid{display:grid;gap:14px}
+      .grid.c2{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+      .grid.c3{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+      .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+      .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-sm)}
+      .stat .num{font-size:30px;font-weight:800;line-height:1.1}
+      .stat .lbl{color:var(--muted-solid);font-size:14.5px;font-weight:600}
+      .stat.alert .num{color:var(--danger)}
+      section.block{margin-bottom:26px}
+      section.block > h3{font-size:19px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+      section.block > h3 svg{width:21px;height:21px;color:var(--brand)}
+
+      .badge{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+      .badge.ok{background:var(--ok-soft);color:var(--ok)}
+      .badge.due{background:var(--warn-soft);color:var(--warn)}
+      .badge.over{background:var(--danger-soft);color:var(--danger)}
+      .badge.up{background:var(--surface-2);color:var(--muted-solid);border:1px solid var(--line)}
+      .badge.info{background:var(--brand-soft);color:var(--brand-deep)}
+
+      .btn{
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:inherit;
+        font-weight:800;padding:11px 18px;border-radius:12px;font-size:16px;background:var(--brand);color:#fff;
+      }
+      .btn:active{transform:scale(.98)}
+      .btn.ghost{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+      .btn.soft{background:var(--brand-soft);color:var(--brand-deep)}
+      .btn.danger-ghost{background:var(--danger-soft);color:var(--danger)}
+      .btn.small{padding:8px 13px;font-size:14.5px;min-height:2.4rem;border-radius:10px}
+      .btn svg{width:18px;height:18px}
+      .btn:disabled{opacity:.5;cursor:not-allowed}
+
+      .empty{
+        border:1.6px dashed var(--line);border-radius:var(--radius);padding:26px 18px;text-align:center;color:var(--muted-solid);
+        background:var(--surface-2);
+      }
+      .empty .big{font-size:17px;font-weight:700;color:var(--ink);margin-bottom:4px}
+
+      /* ---------- Forms ---------- */
+      form.addform{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm);padding:18px;margin-bottom:20px}
+      form.addform h3{font-size:18px;font-weight:800;margin-bottom:12px}
+      .frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+      .field{display:flex;flex-direction:column;gap:5px}
+      .field label{font-weight:700;font-size:14.5px}
+      .field .hint{font-size:13px;color:var(--muted-solid)}
+      .inwrap{display:flex;gap:6px}
+      .inwrap input,.inwrap select{flex:1;min-width:0}
+      input,select,textarea{
+        font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);
+        border:1.4px solid var(--line);border-radius:11px;padding:10px 12px;width:100%;
+      }
+      input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+      .mic-btn{
+        flex:none;width:46px;border:1.4px solid var(--line);background:var(--surface-2);border-radius:11px;cursor:pointer;
+        display:flex;align-items:center;justify-content:center;color:var(--brand-deep);
+      }
+      .mic-btn svg{width:20px;height:20px}
+      .mic-btn.listening{background:var(--danger);color:#fff;border-color:var(--danger);animation:pulse 1s infinite}
+      @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+      @media (prefers-reduced-motion: reduce){.mic-btn.listening{animation:none} html{scroll-behavior:auto}}
+      .times-list{display:flex;flex-direction:column;gap:8px}
+      .time-row{display:flex;gap:8px;align-items:center}
+      .time-row input{flex:1}
+      .icon-btn{
+        flex:none;width:44px;height:44px;border-radius:11px;border:1.4px solid var(--line);background:var(--surface-2);
+        cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--danger);
+      }
+      .icon-btn svg{width:19px;height:19px}
+      .form-actions{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+
+      /* ---------- Dose cards ---------- */
+      .dose-card{display:flex;gap:14px;align-items:flex-start}
+      .dose-time{
+        flex:none;text-align:center;background:var(--brand-soft);color:var(--brand-deep);border-radius:14px;
+        padding:10px 8px;min-width:86px;
+      }
+      .dose-time .t{font-size:19px;font-weight:800;line-height:1.15}
+      .dose-time .d{font-size:12.5px;font-weight:700;opacity:.8}
+      .dose-main{flex:1;min-width:0}
+      .dose-main .med-name{font-size:18px;font-weight:800}
+      .dose-main .meta{color:var(--muted-solid);font-size:14.5px}
+      .proof-line{margin-top:8px;background:var(--ok-soft);border-radius:10px;padding:8px 11px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+      .proof-line img{width:44px;height:44px;object-fit:cover;border-radius:8px;cursor:pointer}
+      .missed-line{margin-top:8px;background:var(--danger-soft);border-radius:10px;padding:8px 11px;font-size:14px;color:var(--danger);font-weight:600}
+
+      .who-chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 11px 3px 4px;font-size:13.5px;font-weight:700}
+      .avatar{
+        width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:14px;
+        display:inline-flex;align-items:center;justify-content:center;flex:none;
+      }
+      .avatar.lg{width:46px;height:46px;font-size:19px}
+
+      /* ---------- Lists ---------- */
+      .row-card{display:flex;gap:13px;align-items:flex-start}
+      .row-card .grow{flex:1;min-width:0}
+      .row-card .ttl{font-weight:800;font-size:17px}
+      .row-card .sub{color:var(--muted-solid);font-size:14.5px}
+      .card-actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+      .thumb{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;background:var(--surface-2)}
+      .pdf-thumb{
+        width:64px;height:64px;border-radius:12px;flex:none;background:var(--danger-soft);color:var(--danger);
+        display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:12px;gap:2px;
+      }
+      .pdf-thumb svg{width:24px;height:24px}
+
+      /* ---------- Vaccine ---------- */
+      .vax-row{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+      .vax-row:last-child{border-bottom:0}
+      .vax-row .grow{flex:1;min-width:0}
+      .mark-form{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+      .mark-form input[type="date"]{width:auto;flex:1;min-width:150px}
+
+      select.member-select{max-width:420px}
+
+      /* ---------- Modal ---------- */
+      .modal-back{
+        position:fixed;inset:0;background:rgba(6,25,19,.62);display:none;align-items:flex-end;justify-content:center;z-index:50;
+        padding:0;
+      }
+      .modal-back.open{display:flex}
+      .modal{
+        background:var(--surface);color:var(--ink);width:100%;max-width:560px;max-height:92vh;overflow:auto;
+        border-radius:22px 22px 0 0;padding:22px 20px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      @media(min-width:640px){.modal-back{align-items:center;padding:18px}.modal{border-radius:22px}}
+      .modal h3{font-size:20px;font-weight:800;margin-bottom:6px}
+      .modal .msub{color:var(--muted-solid);font-size:15px;margin-bottom:14px}
+      .modal-view{max-width:860px}
+      .modal-view img.full{width:100%;border-radius:12px}
+      .modal-view iframe{width:100%;height:65vh;border:1px solid var(--line);border-radius:12px;background:#fff}
+      .photo-preview{margin-top:10px;display:none}
+      .photo-preview img{width:110px;height:110px;object-fit:cover;border-radius:12px}
+
+      /* ---------- Toast ---------- */
+      #toast{
+        position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background:#122e26;color:#eafff5;padding:12px 20px;border-radius:999px;font-weight:700;font-size:15.5px;
+        box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:99;max-width:92vw;text-align:center;
+      }
+      #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+      footer{max-width:1080px;margin:0 auto;padding:6px 16px 34px;color:var(--muted-solid);font-size:13.5px;text-align:center}
+      .divider{height:1px;background:var(--line);margin:16px 0}
+      .hist-date{font-weight:800;font-size:15px;margin:18px 0 8px;color:var(--brand-deep)}
+      .hist-date:first-child{margin-top:0}
+      .note-box{background:var(--accent-soft);border-radius:12px;padding:11px 14px;font-size:14.5px;margin-bottom:14px}
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-in">
+        <div class="toprow">
+          <div>
+            <div class="appname serif" id="appName">परिवार स्वास्थ्य साथी</div>
+            <div class="tagline" id="tagline">पूरे परिवार की दवाई, टीके, रिपोर्ट और डॉक्टर — एक ही जगह, आपकी भाषा में।</div>
+          </div>
+          <div class="langtoggle" role="group" aria-label="Language">
+            <button type="button" id="langHi" class="active">हिंदी</button>
+            <button type="button" id="langEn">English</button>
+          </div>
+        </div>
+        <div class="speakbar">
+          <button type="button" class="speak-btn" id="speakBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.6 5.4a9 9 0 0 1 0 13.2"/></svg>
+            <span id="speakBtnTxt">आज का हाल सुनिए</span>
+          </button>
+          <span class="today-chip" id="todayChip"></span>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Main">
+      <div class="tabs-in" id="tabsIn"></div>
+    </nav>
+
+    <main id="main"></main>
+
+    <footer id="footNote"></footer>
+
+    <!-- Dose confirm modal -->
+    <div class="modal-back" id="doseModalBack">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h3 id="dmTitle"></h3>
+        <div class="msub" id="dmSub"></div>
+        <div class="field">
+          <label for="dmBy" id="dmByLbl"></label>
+          <select id="dmBy"></select>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label id="dmPhotoLbl"></label>
+          <div class="cam-box">
+            <video id="dmVideo" playsinline autoplay muted style="display:none"></video>
+            <img id="dmPreviewImg" alt="" style="display:none" />
+            <div class="cam-actions">
+              <button type="button" class="btn soft small" id="dmCamStart"></button>
+              <button type="button" class="btn small" id="dmCamSnap" style="display:none"></button>
+              <button type="button" class="btn ghost small" id="dmCamRetake" style="display:none"></button>
+            </div>
+            <div class="hint" id="dmCamMsg"></div>
+            <canvas id="dmCanvas" style="display:none"></canvas>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn" id="dmConfirm"></button>
+          <button type="button" class="btn ghost" id="dmCancel"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Report viewer modal -->
+    <div class="modal-back" id="viewModalBack">
+      <div class="modal modal-view" role="dialog" aria-modal="true">
+        <h3 id="vmTitle"></h3>
+        <div class="msub" id="vmSub"></div>
+        <div id="vmBody"></div>
+        <div class="form-actions">
+          <button type="button" class="btn ghost" id="vmClose"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Generic confirm modal -->
+    <div class="modal-back" id="confirmBack">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h3 id="cfTitle"></h3>
+        <div class="msub" id="cfSub"></div>
+        <div class="form-actions">
+          <button type="button" class="btn" id="cfYes" style="background:var(--danger)"></button>
+          <button type="button" class="btn ghost" id="cfNo"></button>
+        </div>
+      </div>
+    </div>
+
+    <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
+    <div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   Family Health Companion — standalone, localStorage based
+   ============================================================ */
+
+var STR = {
+  hi: {
+    appName:"परिवार स्वास्थ्य साथी",
+    tagline:"पूरे परिवार की दवाई, टीके, रिपोर्ट और डॉक्टर — एक ही जगह, आपकी भाषा में।",
+    speak:"आज का हाल सुनिए",
+    stopSpeak:"रोकें",
+    navHome:"आज", navMeds:"दवाई", navVax:"टीके", navAppts:"डॉक्टर", navReports:"रिपोर्ट", navFamily:"परिवार",
+    dosesToday:"आज की दवाइयाँ", dosesDone:"ली गईं", dosesLeft:"बाकी हैं", missedToday:"छूट गईं",
+    overdueVax:"देर से बाकी टीके", nextAppt:"अगला डॉक्टर अपॉइंटमेंट",
+    noMembersTitle:"सबसे पहले परिवार के सदस्य जोड़ें",
+    noMembersSub:"जिसके लिए दवाई, टीका या रिपोर्ट रखनी है — माँ, पापा, बच्चे, दादा-दादी — सबको एक-एक करके जोड़ें।",
+    addMemberBtn:"सदस्य जोड़ें",
+    noDosesToday:"आज कोई दवाई तय नहीं है।",
+    noDosesHint:"दवाई वाले पेज से किसी सदस्य की दवाई और समय जोड़ें।",
+    confirmDose:"दवाई ली ✓",
+    confirmedAt:"ली गई", confirmedBy:"पुष्टि की", scheduled:"तय समय",
+    missed:"छूट गई", upcomingDose:"आने वाली",
+    dueToday:"आज देय", overdue:"देर हो गई",
+    alerts:"ध्यान दें",
+    upcomingAppts:"आने वाले अपॉइंटमेंट",
+    noAppts:"कोई आने वाला अपॉइंटमेंट नहीं है।",
+    viewAll:"सभी देखें",
+    medsTitle:"दवाइयाँ और समय",
+    medsSub:"हर दवाई का समय तय करें। समय पर \"दवाई ली\" दबाकर सबूत के साथ पुष्टि करें — कौन, कब, और चाहें तो दवाई की फोटो भी।",
+    addMed:"नई दवाई जोड़ें",
+    fMember:"किसके लिए", fMedName:"दवाई का नाम", fMedNamePh:"जैसे — Paracetamol 500",
+    fDose:"खुराक", fDosePh:"जैसे — 1 गोली", fTimes:"दिन में समय", addTime:"और समय जोड़ें",
+    fStart:"शुरू की तारीख", fEnd:"अंतिम तारीख (खाली छोड़ें = जारी)", fFreq:"कितने दिन",
+    freqDaily:"रोज़", freqAlt:"एक दिन छोड़कर",
+    fNotes:"नोट", fNotesPh:"जैसे — खाने के बाद",
+    save:"सहेजें", cancel:"रद्द करें", del:"हटाएँ",
+    noMeds:"अभी कोई दवाई नहीं जोड़ी गई। ऊपर से पहली दवाई जोड़ें।",
+    proofHistory:"पिछले 30 दिन का सबूत",
+    noProof:"पिछले 30 दिनों में कोई पुष्टि नहीं हुई।",
+    perDay:"खुराक रोज़", timesWord:"समय",
+    vaxTitle:"बच्चों के टीके (UIP)",
+    vaxSub:"भारत सरकार के राष्ट्रीय टीकाकरण कार्यक्रम (UIP) की सूची। बच्चे की जन्म-तारीख से हर टीके की तारीख अपने आप निकलती है।",
+    selectChild:"बच्चा चुनें",
+    noChild:"टीके देखने के लिए पहले परिवार में बच्चे की जन्म-तारीख के साथ सदस्य जोड़ें।",
+    vaxGiven:"लग गया", vaxDueSoon:"समय आ गया", vaxOverdue:"देर हो गई", vaxUpcoming:"आगे है",
+    dueOn:"देय तारीख", givenOn:"लगा", markGiven:"लग गया — तारीख डालें",
+    markBtn:"दर्ज करें", undo:"वापस लें",
+    atAge:"उम्र", allDone:"इस बच्चे के सभी देय टीके लग चुके हैं। बहुत बढ़िया!",
+    apptTitle:"डॉक्टर अपॉइंटमेंट",
+    apptSub:"आने वाले अपॉइंटमेंट यहाँ दिखेंगे। बीते हुए अपने आप नीचे चले जाते हैं।",
+    addAppt:"नया अपॉइंटमेंट",
+    fDoctor:"डॉक्टर का नाम", fDoctorPh:"जैसे — डॉ. शर्मा", fPlace:"अस्पताल / क्लीनिक", fPlacePh:"जैसे — जिला अस्पताल",
+    fDate:"तारीख", fTime:"समय", fReason:"कारण", fReasonPh:"जैसे — बुखार की जाँच",
+    upcoming:"आने वाले", past:"बीते हुए", markDone:"हो गया", doneLbl:"हो गया",
+    noApptYet:"अभी कोई अपॉइंटमेंट नहीं है।",
+    repTitle:"रिपोर्ट और दस्तावेज़",
+    repSub:"लैब रिपोर्ट, प्रिस्क्रिप्शन या एक्स-रे की फोटो/PDF यहाँ रखें और ऐप में ही खोलकर देखें।",
+    addRep:"रिपोर्ट जोड़ें",
+    fRepTitle:"रिपोर्ट का नाम", fRepTitlePh:"जैसे — खून की जाँच रिपोर्ट",
+    fFile:"फोटो या PDF चुनें", view:"देखें", download:"डाउनलोड",
+    noReports:"अभी कोई रिपोर्ट नहीं है।",
+    fileTooBig:"फाइल बहुत बड़ी है (3.5 MB से ज़्यादा)। छोटी फोटो/PDF चुनें।",
+    famTitle:"मेरा परिवार",
+    famSub:"परिवार के सभी सदस्य — बच्चे से लेकर बुज़ुर्ग तक।",
+    addMember:"नया सदस्य जोड़ें",
+    fName:"नाम", fNamePh:"जैसे — रमेश कुमार", fRelation:"रिश्ता", fDob:"जन्म-तारीख", fGender:"लिंग",
+    relSelf:"खुद", relSpouse:"पति / पत्नी", relFather:"पिता", relMother:"माता", relSon:"बेटा", relDaughter:"बेटी",
+    relGrandfather:"दादा / नाना", relGrandmother:"दादी / नानी", relBrother:"भाई", relSister:"बहन", relOther:"अन्य",
+    gMale:"पुरुष", gFemale:"महिला", gOther:"अन्य",
+    ageY:"साल", ageM:"महीने", ageD:"दिन", ageNew:"नवजात",
+    medsCount:"दवाइयाँ", vaxPending:"टीके बाकी", apptCount:"अपॉइंटमेंट",
+    delMemberQ:"इस सदस्य को हटाएँ?",
+    delMemberSub:"इस सदस्य की दवाइयाँ, टीके, अपॉइंटमेंट और रिपोर्ट भी हट जाएँगे।",
+    delMedQ:"यह दवाई हटाएँ?", delMedSub:"इस दवाई का पुराना सबूत भी हट जाएगा।",
+    delApptQ:"यह अपॉइंटमेंट हटाएँ?", delRepQ:"यह रिपोर्ट हटाएँ?",
+    yesDel:"हाँ, हटाएँ", noKeep:"नहीं, रहने दें",
+    backupTitle:"डेटा बैकअप",
+    backupSub:"आपका सारा डेटा सिर्फ इसी फोन/ब्राउज़र में रहता है। फोन बदलने या ब्राउज़र साफ़ होने से पहले बैकअप ज़रूर लें।",
+    exportBtn:"बैकअप डाउनलोड करें (JSON)", importBtn:"बैकअप से वापस लाएँ",
+    exportOk:"बैकअप फाइल डाउनलोड हो गई।",
+    importOk:"बैकअप वापस आ गया।", importBad:"यह फाइल सही बैकअप नहीं लगती।",
+    saved:"सहेजा गया", deleted:"हटा दिया गया",
+    dmTitle:"दवाई की पुष्टि",
+    dmBy:"किसने पुष्टि की", dmPhoto:"दवाई की फोटो (चाहें तो)",
+    dmConfirm:"पुष्टि करें",
+    doseDoneToast:"दवाई दर्ज हो गई — सबूत सहेजा गया।",
+    whoSelf:"खुद ने ली",
+    micUnsupported:"इस ब्राउज़र में बोलकर लिखना नहीं चलता।",
+    listening:"सुन रहे हैं… बोलिए",
+    foot:"डेटा केवल इसी डिवाइस के ब्राउज़र में रहता है — कोई लॉगिन नहीं, कोई सर्वर नहीं। यह ऐप डॉक्टर की सलाह का विकल्प नहीं है।",
+    todayWord:"आज", tomorrow:"कल",
+    speakGreet:"नमस्ते। आज का हाल इस प्रकार है।",
+    speakNoDose:"आज कोई दवाई तय नहीं है।",
+    speakDose:"आज कुल {n} खुराक हैं, जिनमें से {d} ली जा चुकी हैं और {p} बाकी हैं।",
+    speakMissed:"{m} खुराक छूट गई हैं, कृपया ध्यान दें।",
+    speakVax:"{v} टीके देर से बाकी हैं।",
+    speakAppt:"अगला अपॉइंटमेंट {doc} से {date} को {time} बजे है।",
+    speakNoAppt:"कोई आने वाला अपॉइंटमेंट नहीं है।",
+    speakEnd:"धन्यवाद। सबका ध्यान रखें।",
+    doseOf:"की दवाई", forWord:"के लिए",
+    photoAlt:"दवाई की फोटो",
+    reportOf:"की रिपोर्ट",
+    storageFull:"जगह भर गई है — पुरानी रिपोर्ट हटाकर फिर कोशिश करें।",
+    confirmUndoVax:"इस टीके का दर्ज हटाएँ?",
+    timeMorning:"सुबह", timeNight:"रात",
+    groupToday:"आज", historyEmpty:"—"
+  },
+  en: {
+    appName:"Family Health Companion",
+    tagline:"Medicines, vaccines, reports and doctor visits for the whole family — in one place, in your language.",
+    speak:"Hear today's summary",
+    stopSpeak:"Stop",
+    navHome:"Today", navMeds:"Medicines", navVax:"Vaccines", navAppts:"Doctor", navReports:"Reports", navFamily:"Family",
+    dosesToday:"Today's medicines", dosesDone:"taken", dosesLeft:"left", missedToday:"missed",
+    overdueVax:"Overdue vaccines", nextAppt:"Next doctor appointment",
+    noMembersTitle:"First, add your family members",
+    noMembersSub:"Add everyone whose medicines, vaccines or reports you want to track — mother, father, children, grandparents.",
+    addMemberBtn:"Add a member",
+    noDosesToday:"No medicines scheduled for today.",
+    noDosesHint:"Add a medicine and its times from the Medicines page.",
+    confirmDose:"Took it ✓",
+    confirmedAt:"Taken", confirmedBy:"Confirmed by", scheduled:"Scheduled",
+    missed:"Missed", upcomingDose:"Upcoming",
+    dueToday:"Due today", overdue:"Overdue",
+    alerts:"Needs attention",
+    upcomingAppts:"Upcoming appointments",
+    noAppts:"No upcoming appointments.",
+    viewAll:"View all",
+    medsTitle:"Medicines & schedule",
+    medsSub:"Set each medicine's times. When taken, tap \"Took it\" to record proof — who confirmed, at what time, and optionally a photo of the medicine.",
+    addMed:"Add a medicine",
+    fMember:"For whom", fMedName:"Medicine name", fMedNamePh:"e.g. Paracetamol 500",
+    fDose:"Dose", fDosePh:"e.g. 1 tablet", fTimes:"Times of day", addTime:"Add another time",
+    fStart:"Start date", fEnd:"End date (blank = ongoing)", fFreq:"How often",
+    freqDaily:"Every day", freqAlt:"Alternate days",
+    fNotes:"Notes", fNotesPh:"e.g. After food",
+    save:"Save", cancel:"Cancel", del:"Delete",
+    noMeds:"No medicines added yet. Add the first one above.",
+    proofHistory:"Proof — last 30 days",
+    noProof:"No confirmations in the last 30 days.",
+    perDay:"doses daily", timesWord:"times",
+    vaxTitle:"Children's vaccines (UIP)",
+    vaxSub:"India's national Universal Immunization Programme (UIP) schedule. Every due date is calculated from the child's date of birth.",
+    selectChild:"Choose a child",
+    noChild:"Add a family member with a date of birth to see their vaccine schedule.",
+    vaxGiven:"Given", vaxDueSoon:"Due now", vaxOverdue:"Overdue", vaxUpcoming:"Upcoming",
+    dueOn:"Due", givenOn:"Given on", markGiven:"Mark given — enter date",
+    markBtn:"Save", undo:"Undo",
+    atAge:"Age", allDone:"All due vaccines for this child are done. Well done!",
+    apptTitle:"Doctor appointments",
+    apptSub:"Upcoming appointments show here. Past ones move below automatically.",
+    addAppt:"New appointment",
+    fDoctor:"Doctor's name", fDoctorPh:"e.g. Dr. Sharma", fPlace:"Hospital / clinic", fPlacePh:"e.g. District Hospital",
+    fDate:"Date", fTime:"Time", fReason:"Reason", fReasonPh:"e.g. Fever checkup",
+    upcoming:"Upcoming", past:"Past", markDone:"Mark done", doneLbl:"Done",
+    noApptYet:"No appointments yet.",
+    repTitle:"Reports & documents",
+    repSub:"Keep lab reports, prescriptions or X-ray photos/PDFs here and open them right inside the app.",
+    addRep:"Add a report",
+    fRepTitle:"Report name", fRepTitlePh:"e.g. Blood test report",
+    fFile:"Choose a photo or PDF", view:"View", download:"Download",
+    noReports:"No reports yet.",
+    fileTooBig:"File is too large (over 3.5 MB). Please choose a smaller photo/PDF.",
+    famTitle:"My family",
+    famSub:"Everyone in the family — from children to elders.",
+    addMember:"Add a member",
+    fName:"Name", fNamePh:"e.g. Ramesh Kumar", fRelation:"Relation", fDob:"Date of birth", fGender:"Gender",
+    relSelf:"Self", relSpouse:"Spouse", relFather:"Father", relMother:"Mother", relSon:"Son", relDaughter:"Daughter",
+    relGrandfather:"Grandfather", relGrandmother:"Grandmother", relBrother:"Brother", relSister:"Sister", relOther:"Other",
+    gMale:"Male", gFemale:"Female", gOther:"Other",
+    ageY:"yrs", ageM:"months", ageD:"days", ageNew:"Newborn",
+    medsCount:"medicines", vaxPending:"vaccines pending", apptCount:"appointments",
+    delMemberQ:"Remove this member?",
+    delMemberSub:"Their medicines, vaccines, appointments and reports will also be removed.",
+    delMedQ:"Remove this medicine?", delMedSub:"Its past proof history will also be removed.",
+    delApptQ:"Remove this appointment?", delRepQ:"Remove this report?",
+    yesDel:"Yes, remove", noKeep:"No, keep it",
+    backupTitle:"Data backup",
+    backupSub:"All your data stays only in this phone/browser. Take a backup before changing phones or clearing the browser.",
+    exportBtn:"Download backup (JSON)", importBtn:"Restore from backup",
+    exportOk:"Backup file downloaded.",
+    importOk:"Backup restored.", importBad:"That file does not look like a valid backup.",
+    saved:"Saved", deleted:"Removed",
+    dmTitle:"Confirm medicine",
+    dmBy:"Who is confirming", dmPhoto:"Photo of the medicine (optional)",
+    dmConfirm:"Confirm",
+    doseDoneToast:"Medicine recorded — proof saved.",
+    whoSelf:"Took it themselves",
+    micUnsupported:"Voice typing is not supported in this browser.",
+    listening:"Listening… please speak",
+    foot:"Data stays only in this device's browser — no login, no server. This app does not replace a doctor's advice.",
+    todayWord:"Today", tomorrow:"Tomorrow",
+    speakGreet:"Namaste. Here is today's summary.",
+    speakNoDose:"No medicines are scheduled for today.",
+    speakDose:"There are {n} doses today, of which {d} are taken and {p} are left.",
+    speakMissed:"{m} doses were missed, please take note.",
+    speakVax:"{v} vaccines are overdue.",
+    speakAppt:"The next appointment is with {doc} on {date} at {time}.",
+    speakNoAppt:"There are no upcoming appointments.",
+    speakEnd:"Thank you. Take care of everyone.",
+    doseOf:"'s medicine", forWord:"for",
+    photoAlt:"Medicine photo",
+    reportOf:"'s report",
+    storageFull:"Storage is full — delete an old report and try again.",
+    confirmUndoVax:"Remove this vaccine record?",
+    timeMorning:"", timeNight:"",
+    groupToday:"Today", historyEmpty:"—"
+  }
+};
+
+/* ---------- UIP schedule (Govt of India) ---------- */
+/* due: {d: days} or {m: months} or {y: years} after birth */
+var UIP = [
+  {key:"bcg",   en:"BCG (TB)",                    hi:"BCG (टीबी)",                 due:{d:0},   ageLbl:{hi:"जन्म पर", en:"At birth"}},
+  {key:"opv0",  en:"OPV 0 (Polio)",               hi:"OPV 0 (पोलियो)",            due:{d:0},   ageLbl:{hi:"जन्म पर", en:"At birth"}},
+  {key:"hepb0", en:"Hepatitis B — birth dose",    hi:"हेपेटाइटिस B — जन्म खुराक", due:{d:0},   ageLbl:{hi:"जन्म पर", en:"At birth"}},
+  {key:"opv1",  en:"OPV 1",                       hi:"OPV 1",                      due:{d:42},  ageLbl:{hi:"6 सप्ताह", en:"6 weeks"}},
+  {key:"penta1",en:"Pentavalent 1",               hi:"पेंटावैलेंट 1",             due:{d:42},  ageLbl:{hi:"6 सप्ताह", en:"6 weeks"}},
+  {key:"rota1", en:"Rotavirus 1",                 hi:"रोटावायरस 1",               due:{d:42},  ageLbl:{hi:"6 सप्ताह", en:"6 weeks"}},
+  {key:"ipv1",  en:"IPV 1 (Polio injection)",     hi:"IPV 1 (पोलियो इंजेक्शन)",   due:{d:42},  ageLbl:{hi:"6 सप्ताह", en:"6 weeks"}},
+  {key:"pcv1",  en:"PCV 1 (Pneumonia)",           hi:"PCV 1 (निमोनिया)",          due:{d:42},  ageLbl:{hi:"6 सप्ताह", en:"6 weeks"}},
+  {key:"opv2",  en:"OPV 2",                       hi:"OPV 2",                      due:{d:70},  ageLbl:{hi:"10 सप्ताह", en:"10 weeks"}},
+  {key:"penta2",en:"Pentavalent 2",               hi:"पेंटावैलेंट 2",             due:{d:70},  ageLbl:{hi:"10 सप्ताह", en:"10 weeks"}},
+  {key:"rota2", en:"Rotavirus 2",                 hi:"रोटावायरस 2",               due:{d:70},  ageLbl:{hi:"10 सप्ताह", en:"10 weeks"}},
+  {key:"opv3",  en:"OPV 3",                       hi:"OPV 3",                      due:{d:98},  ageLbl:{hi:"14 सप्ताह", en:"14 weeks"}},
+  {key:"penta3",en:"Pentavalent 3",               hi:"पेंटावैलेंट 3",             due:{d:98},  ageLbl:{hi:"14 सप्ताह", en:"14 weeks"}},
+  {key:"rota3", en:"Rotavirus 3",                 hi:"रोटावायरस 3",               due:{d:98},  ageLbl:{hi:"14 सप्ताह", en:"14 weeks"}},
+  {key:"ipv2",  en:"IPV 2",                       hi:"IPV 2",                      due:{d:98},  ageLbl:{hi:"14 सप्ताह", en:"14 weeks"}},
+  {key:"pcv2",  en:"PCV 2",                       hi:"PCV 2",                      due:{d:98},  ageLbl:{hi:"14 सप्ताह", en:"14 weeks"}},
+  {key:"mr1",   en:"MR 1 (Measles–Rubella)",      hi:"MR 1 (खसरा–रूबेला)",        due:{m:9},   ageLbl:{hi:"9 महीने", en:"9 months"}},
+  {key:"pcvb",  en:"PCV Booster",                 hi:"PCV बूस्टर",                due:{m:9},   ageLbl:{hi:"9 महीने", en:"9 months"}},
+  {key:"je1",   en:"JE 1 (in endemic areas)",     hi:"JE 1 (प्रभावित क्षेत्रों में)", due:{m:9}, ageLbl:{hi:"9 महीने", en:"9 months"}},
+  {key:"mr2",   en:"MR 2",                        hi:"MR 2",                       due:{m:16},  ageLbl:{hi:"16–24 महीने", en:"16–24 months"}},
+  {key:"opvb",  en:"OPV Booster",                 hi:"OPV बूस्टर",                 due:{m:16},  ageLbl:{hi:"16–24 महीने", en:"16–24 months"}},
+  {key:"dptb1", en:"DPT Booster 1",               hi:"DPT बूस्टर 1",              due:{m:16},  ageLbl:{hi:"16–24 महीने", en:"16–24 months"}},
+  {key:"je2",   en:"JE 2 (in endemic areas)",     hi:"JE 2 (प्रभावित क्षेत्रों में)", due:{m:16}, ageLbl:{hi:"16–24 महीने", en:"16–24 months"}},
+  {key:"dptb2", en:"DPT Booster 2",               hi:"DPT बूस्टर 2",              due:{y:5},   ageLbl:{hi:"5–6 साल", en:"5–6 years"}},
+  {key:"td10",  en:"Td (Tetanus)",                hi:"Td (टेटनस)",                 due:{y:10},  ageLbl:{hi:"10 साल", en:"10 years"}},
+  {key:"td16",  en:"Td (Tetanus)",                hi:"Td (टेटनस)",                 due:{y:16},  ageLbl:{hi:"16 साल", en:"16 years"}}
+];
+
+var REL_KEYS = ["relSelf","relSpouse","relFather","relMother","relSon","relDaughter","relGrandfather","relGrandmother","relBrother","relSister","relOther"];
+var LS_KEY = "fhc_standalone_v1";
+
+var state = loadState();
+var view = "home";
+var vaxMemberId = null;
+var doseCtx = null; /* {medId, date, time} for confirm modal */
+var dmPhotoData = null;
+var confirmCb = null;
+
+function defaultState(){
+  return { lang:"en", members:[], medicines:[], doseLog:[], vaccines:{}, appointments:[], reports:[], vitals:[] };
+}
+function loadState(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){ var s = JSON.parse(raw); if(s && Array.isArray(s.members)) { var d = defaultState(); for(var k in d){ if(s[k]===undefined) s[k]=d[k]; } return s; } }
+  }catch(e){}
+  return defaultState();
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); return true; }
+  catch(e){ toast(t("storageFull")); return false; }
+}
+function t(k){ return (STR[state.lang] && STR[state.lang][k]) || STR.en[k] || k; }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+/* ---------- dates ---------- */
+function pad(n){ return (n<10?"0":"")+n; }
+function dstr(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function todayStr(){ return dstr(new Date()); }
+function parseD(s){ var p=s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+function addDays(s, n){ var d=parseD(s); d.setDate(d.getDate()+n); return dstr(d); }
+function dueDate(dob, due){
+  var d = parseD(dob);
+  if(due.d) d.setDate(d.getDate()+due.d);
+  if(due.m) d.setMonth(d.getMonth()+due.m);
+  if(due.y) d.setFullYear(d.getFullYear()+due.y);
+  return dstr(d);
+}
+function locale(){ return state.lang==="hi" ? "hi-IN" : "en-IN"; }
+function fmtDate(s){
+  if(!s) return "";
+  return parseD(s).toLocaleDateString(locale(), {day:"numeric", month:"short", year:"numeric"});
+}
+function fmtTime(tm){
+  if(!tm) return "";
+  var p = tm.split(":"); var d = new Date(); d.setHours(+p[0], +p[1]||0, 0, 0);
+  return d.toLocaleTimeString(locale(), {hour:"numeric", minute:"2-digit"});
+}
+function fmtDateTime(iso){
+  var d = new Date(iso);
+  return d.toLocaleDateString(locale(), {day:"numeric", month:"short"}) + ", " +
+         d.toLocaleTimeString(locale(), {hour:"numeric", minute:"2-digit"});
+}
+function ageStr(dob){
+  if(!dob) return "";
+  var b = parseD(dob), now = new Date(); now.setHours(0,0,0,0);
+  var days = Math.round((now - b)/86400000);
+  if(days < 0) return "";
+  if(days === 0) return t("ageNew");
+  if(days < 30) return days + " " + t("ageD");
+  var months = (now.getFullYear()-b.getFullYear())*12 + (now.getMonth()-b.getMonth()) - (now.getDate() < b.getDate() ? 1 : 0);
+  var years = Math.floor(months/12), rm = months % 12;
+  if(years >= 1) return years + " " + t("ageY") + (rm ? " " + rm + " " + t("ageM") : "");
+  return months + " " + t("ageM");
+}
+function ageYears(dob){
+  if(!dob) return 999;
+  var b = parseD(dob), now = new Date();
+  var y = now.getFullYear()-b.getFullYear();
+  if(now.getMonth() < b.getMonth() || (now.getMonth()===b.getMonth() && now.getDate() < b.getDate())) y--;
+  return y;
+}
+
+/* ---------- lookups ---------- */
+function memberById(id){ for(var i=0;i<state.members.length;i++) if(state.members[i].id===id) return state.members[i]; return null; }
+function medById(id){ for(var i=0;i<state.medicines.length;i++) if(state.medicines[i].id===id) return state.medicines[i]; return null; }
+function relLabel(key){ return t(key); }
+function initials(name){ var p=String(name||"?").trim().split(/\s+/); return (p[0] ? p[0][0] : "?") + (p[1] ? p[1][0] : ""); }
+
+/* ---------- doses ---------- */
+function medActiveOn(med, date){
+  if(date < med.start) return false;
+  if(med.end && date > med.end) return false;
+  if(med.freq === "alt"){
+    var diff = Math.round((parseD(date) - parseD(med.start))/86400000);
+    if(diff % 2 !== 0) return false;
+  }
+  return true;
+}
+function doseEntry(medId, date, time){
+  for(var i=0;i<state.doseLog.length;i++){
+    var e = state.doseLog[i];
+    if(e.medId===medId && e.date===date && e.time===time) return e;
+  }
+  return null;
+}
+function dosesForDate(date){
+  var out = [];
+  state.medicines.forEach(function(med){
+    if(!medActiveOn(med, date)) return;
+    med.times.forEach(function(tm){
+      out.push({ med:med, date:date, time:tm, entry:doseEntry(med.id, date, tm) });
+    });
+  });
+  out.sort(function(a,b){ return a.time < b.time ? -1 : 1; });
+  return out;
+}
+function doseStatus(d){
+  if(d.entry) return "done";
+  var now = new Date();
+  var todayS = todayStr();
+  if(d.date < todayS) return "missed";
+  if(d.date === todayS){
+    var p = d.time.split(":"); var dt = new Date(); dt.setHours(+p[0], +p[1]||0, 0, 0);
+    if(now > dt) return "missed";
+  }
+  return "upcoming";
+}
+
+/* ---------- vaccines ---------- */
+function vaxStatus(member, v){
+  var given = (state.vaccines[member.id] || {})[v.key];
+  if(given) return { st:"given", given:given };
+  var due = dueDate(member.dob, v.due);
+  var todayS = todayStr();
+  if(due < todayS) return { st:"over", due:due };
+  if(due <= addDays(todayS, 30)) return { st:"due", due:due };
+  return { st:"up", due:due };
+}
+function overdueVaxCount(){
+  var n = 0;
+  state.members.forEach(function(m){
+    if(!m.dob) return;
+    UIP.forEach(function(v){ if(vaxStatus(m, v).st === "over") n++; });
+  });
+  return n;
+}
+function pendingVaxCount(memberId){
+  var m = memberById(memberId); if(!m || !m.dob) return 0;
+  var n = 0;
+  UIP.forEach(function(v){ var s = vaxStatus(m, v); if(s.st==="over" || s.st==="due") n++; });
+  return n;
+}
+function nextAppointment(){
+  var now = new Date();
+  var list = state.appointments.filter(function(a){ return !a.done; }).slice().sort(function(a,b){
+    return (a.date+a.time) < (b.date+b.time) ? -1 : 1;
+  });
+  for(var i=0;i<list.length;i++){
+    var a = list[i];
+    var dt = parseD(a.date); var p=(a.time||"00:00").split(":"); dt.setHours(+p[0], +p[1]||0);
+    if(dt >= now || a.date === todayStr()) return a;
+  }
+  return null;
+}
+
+/* ---------- icons ---------- */
+function ic(path){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>'; }
+var ICONS = {
+  home: ic('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/>'),
+  pill: ic('<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/>'),
+  syringe: ic('<path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3a2.4 2.4 0 0 1-3.4 0l-.6-.6a2.4 2.4 0 0 1 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/>'),
+  steth: ic('<path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/>'),
+  file: ic('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/>'),
+  users: ic('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'),
+  mic: ic('<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>'),
+  check: ic('<path d="M20 6 9 17l-5-5"/>'),
+  trash: ic('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),
+  plus: ic('<path d="M12 5v14M5 12h14"/>'),
+  x: ic('<path d="M18 6 6 18M6 6l12 12"/>'),
+  clock: ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  cal: ic('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
+  download: ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'),
+  upload: ic('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>'),
+  alert: ic('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/>'),
+  camera: ic('<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>')
+};
+
+/* ---------- toast ---------- */
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+</script>
+<style>
+  .cam-box video,.cam-box img{width:100%;border-radius:12px;background:#000;max-height:320px;object-fit:cover}
+  .cam-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .verify-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  .verify-row select{width:auto;flex:1;min-width:140px}
+  .call-btn{display:inline-flex;align-items:center;gap:7px;background:var(--ok);color:#fff;font-weight:800;padding:9px 15px;border-radius:999px;text-decoration:none;font-size:15px}
+  .call-btn.remind{background:var(--danger)}
+  .call-btn svg{width:17px;height:17px}
+  .em-card{background:var(--danger-soft);border-radius:14px;padding:13px 15px;margin-top:12px}
+  .em-card h4{margin:0 0 8px;font-size:16px;color:var(--danger)}
+  .em-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:5px 0;flex-wrap:wrap}
+  .em-row .k{font-weight:700;font-size:14px;color:var(--muted-solid)}
+  .em-row .v{font-weight:700}
+  .stock-badge{display:inline-flex;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line)}
+  .stock-badge.low{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+  .chart-wrap{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:12px}
+  .chart-wrap svg{width:100%;height:auto;display:block}
+  table.mini{width:100%;border-collapse:collapse;font-size:15px}
+  table.mini th,table.mini td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+  table.mini th{color:var(--muted-solid);font-size:13.5px}
+  .danger-zone{border:1.6px solid var(--danger);border-radius:var(--radius);padding:18px;background:var(--surface)}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{border:1.4px solid var(--line);background:var(--surface-2);border-radius:999px;padding:7px 14px;font:inherit;font-weight:700;cursor:pointer;min-height:2.4rem}
+  .seg button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .pf-card .pf-head{display:flex;gap:12px;align-items:center}
+  .pf-nums{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:14.5px}
+  .pf-nums b{font-size:19px}
+  a.tel-link{color:var(--brand-deep);font-weight:800;text-decoration:none}
+</style>
+<script>
+/* ============================================================
+   App layer: rendering, camera proof, verification, vitals,
+   emergency card, monthly report, backup, reset
+   ============================================================ */
+var X = {
+  en:{ phone:"Phone number (optional)", call:"Call", callRemind:"Call to remind", blood:"Blood group", allergies:"Allergies", allergiesPh:"e.g. Penicillin, dust — or None", emContact:"Emergency contact name", emPhone:"Emergency contact phone", doctorName:"Family doctor name", doctorPhone:"Doctor phone", emergencyCard:"Emergency Card", notSet:"Not added",
+    stock:"Tablets/strips left (stock)", stockLeft:"{n} left", refillSoon:"Only ~{d} days of {med} left for {who} — please refill", refillTitle:"Refill alerts",
+    navVitals:"Vitals", navMore:"Report & More", vitalsTitle:"Vitals Tracker", vitalsSub:"Blood pressure, sugar and weight — with normal-range stamps and a trend chart.",
+    vType:"Reading type", vBP:"Blood Pressure", vSugar:"Sugar", vWeight:"Weight", vSys:"Systolic (upper)", vDia:"Diastolic (lower)", vSugarVal:"Sugar value (mg/dL)", vSugarCtx:"When", ctxFast:"Fasting", ctxPost:"After food", ctxRandom:"Random", vWeightVal:"Weight (kg)", vDate:"Date",
+    stampNormal:"Normal", stampHigh:"High", stampLow:"Low", vHistory:"Recent readings", vNoData:"No readings yet for this member.", vChart:"Trend",
+    proofView:"Family Proof View", pfTaken:"taken", pfLeft:"left", pfLastProof:"Last proof", pfNone:"No dose taken yet today", pfBy:"by",
+    monthlyTitle:"Monthly Family Health Report", mTaken:"Doses taken", mMissed:"Doses missed", mPending:"Not marked yet", mAdherence:"Adherence", mUpcoming:"Upcoming appointments this month & later",
+    capturedAt:"Photo taken", verifyLbl:"Family verification", vPending:"Pending", vVerified:"Verified", vNotClear:"Not clear", verifyBtn:"Verified ✓", notClearBtn:"Not clear", verifiedBy:"Verified by", verifyNote:"The app cannot check what is inside a photo. A family member looks at the photo and confirms it — that is the real proof.",
+    camStart:"Take a photo now (live camera)", camSnap:"Capture photo", camRetake:"Retake", camNote:"Photo proof is live-camera only — gallery photos are not accepted, so an old photo cannot be reused.", camFail:"Camera could not open on this device. You can still confirm the dose without a photo.", camLive:"Camera is live — hold the medicine in view and capture.",
+    photoOptional:"Photo proof (optional, live camera only)", undoDose:"Undo", settingsTitle:"Backup & Reset", resetTitle:"Reset all data", resetSub:"Deletes every member, medicine, proof, vaccine, report, vital and appointment stored in this browser. This cannot be undone. Take a backup first if you may need it.", resetBtn:"Reset all data", resetQ:"Reset everything?", resetSubQ:"All family health data in this browser will be permanently deleted.", resetDone:"All data has been cleared.",
+    kind:"Type", kindReport:"Report", kindRx:"Prescription photo", fExpiry:"Medicine expiry date (on the strip)", expExpired:"Expired", expSoon:"Expiring soon", expAlert:"{med} for {who} expires on {date}", rxAlert:"A prescription saved on {date} has medicines expiring {edate}",
+    selectMember:"Choose a member", allMembers:"All members", memberLbl:"Member", settingsBtn:"Settings",
+    speakStock:"{n} medicines are running low and need a refill.", monthNames:"" },
+  hi:{ phone:"फ़ोन नंबर (चाहें तो)", call:"कॉल करें", callRemind:"कॉल करके याद दिलाएँ", blood:"ब्लड ग्रुप", allergies:"एलर्जी", allergiesPh:"जैसे — पेनिसिलिन, धूल — या कोई नहीं", emContact:"आपातकालीन संपर्क का नाम", emPhone:"आपातकालीन संपर्क का फ़ोन", doctorName:"पारिवारिक डॉक्टर का नाम", doctorPhone:"डॉक्टर का फ़ोन", emergencyCard:"आपातकालीन कार्ड", notSet:"नहीं जोड़ा",
+    stock:"बची हुई गोलियाँ/स्ट्रिप (स्टॉक)", stockLeft:"{n} बचीं", refillSoon:"{who} के लिए {med} की सिर्फ़ ~{d} दिन की दवा बची है — कृपया और लाएँ", refillTitle:"दवा ख़त्म होने की चेतावनी",
+    navVitals:"BP/शुगर", navMore:"रिपोर्ट व अन्य", vitalsTitle:"BP, शुगर और वज़न", vitalsSub:"ब्लड प्रेशर, शुगर और वज़न — सामान्य सीमा के निशान और ट्रेंड चार्ट के साथ।",
+    vType:"जाँच का प्रकार", vBP:"ब्लड प्रेशर", vSugar:"शुगर", vWeight:"वज़न", vSys:"ऊपर वाला (सिस्टोलिक)", vDia:"नीचे वाला (डायस्टोलिक)", vSugarVal:"शुगर मान (mg/dL)", vSugarCtx:"कब की", ctxFast:"खाली पेट", ctxPost:"खाने के बाद", ctxRandom:"कभी भी", vWeightVal:"वज़न (kg)", vDate:"तारीख",
+    stampNormal:"सामान्य", stampHigh:"ज़्यादा", stampLow:"कम", vHistory:"हाल की जाँचें", vNoData:"इस सदस्य की अभी कोई जाँच नहीं है।", vChart:"ट्रेंड",
+    proofView:"परिवार सबूत दृश्य", pfTaken:"लीं", pfLeft:"बाकी", pfLastProof:"आख़िरी सबूत", pfNone:"आज अभी कोई खुराक नहीं ली", pfBy:"द्वारा",
+    monthlyTitle:"मासिक परिवार स्वास्थ्य रिपोर्ट", mTaken:"ली गई खुराक", mMissed:"छूटी खुराक", mPending:"अभी दर्ज नहीं", mAdherence:"नियमितता", mUpcoming:"इस महीने और आगे के अपॉइंटमेंट",
+    capturedAt:"फ़ोटो लिया गया", verifyLbl:"परिवार सत्यापन", vPending:"बाकी है", vVerified:"सत्यापित", vNotClear:"साफ़ नहीं", verifyBtn:"सही है ✓", notClearBtn:"साफ़ नहीं", verifiedBy:"सत्यापन किया", verifyNote:"ऐप फ़ोटो के अंदर क्या है, यह नहीं जाँच सकता। परिवार का कोई सदस्य फ़ोटो देखकर पुष्टि करता है — यही असली सबूत है।",
+    camStart:"अभी फ़ोटो लें (लाइव कैमरा)", camSnap:"फ़ोटो खींचें", camRetake:"दोबारा लें", camNote:"फ़ोटो सबूत सिर्फ़ लाइव कैमरे से — गैलरी की फ़ोटो नहीं चलेगी, ताकि पुरानी फ़ोटो दोबारा न चले।", camFail:"इस डिवाइस पर कैमरा नहीं खुल पाया। आप बिना फ़ोटो के भी खुराक की पुष्टि कर सकते हैं।", camLive:"कैमरा चालू है — दवा सामने रखकर फ़ोटो खींचें।",
+    photoOptional:"फ़ोटो सबूत (चाहें तो, सिर्फ़ लाइव कैमरा)", undoDose:"वापस लें", settingsTitle:"बैकअप और रीसेट", resetTitle:"सारा डेटा मिटाएँ", resetSub:"इस ब्राउज़र में रखा हर सदस्य, दवा, सबूत, टीका, रिपोर्ट, जाँच और अपॉइंटमेंट मिट जाएगा। यह वापस नहीं होगा। ज़रूरत हो तो पहले बैकअप लें।", resetBtn:"सारा डेटा रीसेट करें", resetQ:"सब कुछ रीसेट करें?", resetSubQ:"इस ब्राउज़र का सारा परिवार स्वास्थ्य डेटा हमेशा के लिए मिट जाएगा।", resetDone:"सारा डेटा साफ़ हो गया।",
+    kind:"प्रकार", kindReport:"रिपोर्ट", kindRx:"पर्ची की फ़ोटो", fExpiry:"दवा की एक्सपायरी तारीख (स्ट्रिप पर)", expExpired:"एक्सपायर हो गई", expSoon:"जल्दी एक्सपायर होगी", expAlert:"{who} की {med} {date} को एक्सपायर होगी", rxAlert:"{date} को रखी पर्ची की दवाएँ {edate} को एक्सपायर होंगी",
+    selectMember:"सदस्य चुनें", allMembers:"सभी सदस्य", memberLbl:"सदस्य", settingsBtn:"सेटिंग्स",
+    speakStock:"{n} दवाओं का स्टॉक कम है, और लाना होगा।", monthNames:"" }
+};
+function tx(k){ return (X[state.lang] && X[state.lang][k]) || X.en[k] || k; }
+function fill(s, o){ return String(s).replace(/\{(\w+)\}/g, function(m, k){ return o[k] != null ? o[k] : m; }); }
+function phoneIcon(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'; }
+function callBtn(phone, label, cls){ if(!phone) return ""; return '<a class="call-btn '+(cls||"")+'" href="tel:'+esc(String(phone).replace(/[^+\d]/g,""))+'">'+phoneIcon()+esc(label||tx("call"))+'</a>'; }
+function memberOptions(sel){ var h=""; state.members.forEach(function(m){ h += '<option value="'+m.id+'"'+(m.id===sel?" selected":"")+'>'+esc(m.name)+'</option>'; }); return h; }
+function relOptions(sel){ var h=""; REL_KEYS.forEach(function(k){ h += '<option value="'+k+'"'+(k===sel?" selected":"")+'>'+esc(t(k))+'</option>'; }); return h; }
+function micBtn(targetId){ return '<button type="button" class="mic-btn" data-mic="'+targetId+'" aria-label="Voice input">'+ICONS.mic+'</button>'; }
+
+var TABS = [
+  {id:"home", icon:"home", lbl:function(){ return t("navHome"); }},
+  {id:"meds", icon:"pill", lbl:function(){ return t("navMeds"); }},
+  {id:"vitals", icon:"clock", lbl:function(){ return tx("navVitals"); }},
+  {id:"vax", icon:"syringe", lbl:function(){ return t("navVax"); }, badge:function(){ return overdueVaxCount(); }},
+  {id:"appts", icon:"steth", lbl:function(){ return t("navAppts"); }},
+  {id:"reports", icon:"file", lbl:function(){ return t("navReports"); }},
+  {id:"family", icon:"users", lbl:function(){ return t("navFamily"); }},
+  {id:"more", icon:"cal", lbl:function(){ return tx("navMore"); }}
+];
+function go(v){ view = v; render(); window.scrollTo({top:0}); }
+function goFamily(){ go("family"); setTimeout(function(){ var f=document.getElementById("memberFormWrap"); if(f) f.scrollIntoView({behavior:"smooth"}); }, 60); }
+
+function render(){
+  document.documentElement.lang = state.lang === "hi" ? "hi" : "en";
+  document.getElementById("appName").textContent = t("appName");
+  document.getElementById("tagline").textContent = t("tagline");
+  document.getElementById("speakBtnTxt").textContent = speaking ? t("stopSpeak") : t("speak");
+  document.getElementById("langHi").classList.toggle("active", state.lang==="hi");
+  document.getElementById("langEn").classList.toggle("active", state.lang==="en");
+  document.getElementById("todayChip").textContent = new Date().toLocaleDateString(locale(), {weekday:"long", day:"numeric", month:"long", year:"numeric"});
+  var tabsHtml = "";
+  TABS.forEach(function(tb){
+    var b = tb.badge ? tb.badge() : 0;
+    tabsHtml += '<button type="button" class="tab'+(view===tb.id?" active":"")+'" onclick="go(\''+tb.id+'\')">'+ICONS[tb.icon]+'<span>'+esc(tb.lbl())+'</span>'+(b?'<span class="bdg">'+b+'</span>':"")+'</button>';
+  });
+  document.getElementById("tabsIn").innerHTML = tabsHtml;
+  var main = document.getElementById("main");
+  if(view==="home") main.innerHTML = viewHome();
+  else if(view==="meds") main.innerHTML = viewMeds();
+  else if(view==="vitals") main.innerHTML = viewVitals();
+  else if(view==="vax") main.innerHTML = viewVax();
+  else if(view==="appts") main.innerHTML = viewAppts();
+  else if(view==="reports") main.innerHTML = viewReports();
+  else if(view==="family") main.innerHTML = viewFamily();
+  else main.innerHTML = viewMore();
+  document.getElementById("footNote").textContent = t("foot");
+  bindMics(main);
+}
+
+/* ---------- stock / refill ---------- */
+function refillAlerts(){
+  var out = [];
+  state.medicines.forEach(function(med){
+    if(med.stock == null || med.stock === "") return;
+    var perDay = med.times.length || 1;
+    var daysLeft = Math.floor(Number(med.stock) / perDay);
+    if(daysLeft <= 2){
+      var who = memberById(med.memberId);
+      out.push({ med:med, days:daysLeft, who:who ? who.name : "" });
+    }
+  });
+  return out;
+}
+function expiryAlerts(){
+  var out = []; var todayS = todayStr(); var soon = addDays(todayS, 30);
+  state.reports.forEach(function(r){
+    if(r.kind === "prescription" && r.expiry){
+      if(r.expiry < todayS) out.push({ r:r, st:"expired" });
+      else if(r.expiry <= soon) out.push({ r:r, st:"soon" });
+    }
+  });
+  return out;
+}
+
+/* ---------- HOME ---------- */
+function doseCardHtml(d){
+  var m = memberById(d.med.memberId);
+  var st = doseStatus(d);
+  var h = '<div class="card dose-card"><div class="dose-time"><div class="t">'+esc(fmtTime(d.time))+'</div><div class="d">'+esc(t("scheduled"))+'</div></div><div class="dose-main">';
+  h += '<div class="med-name">'+esc(d.med.name)+'</div>';
+  h += '<div class="meta">'+esc(m ? m.name : "")+(d.med.dose ? " · "+esc(d.med.dose) : "")+(d.med.notes ? " · "+esc(d.med.notes) : "")+'</div>';
+  if(st === "done" && d.entry){
+    h += '<div class="proof-line">';
+    if(d.entry.photo) h += '<img src="'+d.entry.photo+'" alt="'+esc(t("photoAlt"))+'" onclick="viewPhoto(\''+d.entry.id+'\')" />';
+    h += '<span><b>'+esc(t("confirmedAt"))+':</b> '+esc(fmtDateTime(d.entry.confirmedAt))+'<br/><b>'+esc(t("confirmedBy"))+':</b> '+esc(d.entry.byName||"")+'</span>';
+    if(d.entry.photo) h += verifyBadge(d.entry);
+    h += '<button type="button" class="btn ghost small" onclick="undoDose(\''+d.entry.id+'\')">'+esc(tx("undoDose"))+'</button>';
+    h += '</div>';
+  } else if(st === "missed"){
+    h += '<div class="missed-line">'+esc(t("missed"))+'</div>';
+    h += '<div class="card-actions"><button type="button" class="btn" onclick="openDoseModal(\''+d.med.id+'\',\''+d.date+'\',\''+d.time+'\')">'+esc(t("confirmDose"))+'</button>';
+    if(m && m.phone) h += callBtn(m.phone, tx("callRemind"), "remind");
+    h += '</div>';
+  } else {
+    h += '<div class="card-actions"><span class="badge up">'+esc(t("upcomingDose"))+'</span><button type="button" class="btn" onclick="openDoseModal(\''+d.med.id+'\',\''+d.date+'\',\''+d.time+'\')">'+esc(t("confirmDose"))+'</button></div>';
+  }
+  h += '</div></div>';
+  return h;
+}
+function verifyBadge(e){
+  if(!e.photo) return "";
+  var st = e.verifyStatus || "pending";
+  var cls = st === "verified" ? "ok" : (st === "notclear" ? "over" : "due");
+  var lbl = st === "verified" ? tx("vVerified") : (st === "notclear" ? tx("vNotClear") : tx("vPending"));
+  var h = '<span class="badge '+cls+'">'+esc(tx("verifyLbl"))+': '+esc(lbl)+'</span>';
+  if(e.verifiedBy) h += '<span style="font-size:13px">('+esc(tx("verifiedBy"))+': '+esc(e.verifiedBy)+')</span>';
+  return h;
+}
+function viewHome(){
+  var h = "";
+  if(!state.members.length){
+    h += '<div class="empty"><div class="big">'+esc(t("noMembersTitle"))+'</div><p>'+esc(t("noMembersSub"))+'</p><button type="button" class="btn" onclick="goFamily()">'+esc(t("addMemberBtn"))+'</button></div>';
+    return h;
+  }
+  var todayS = todayStr();
+  var doses = dosesForDate(todayS);
+  var done = 0, missed = 0;
+  doses.forEach(function(d){ var s = doseStatus(d); if(s==="done") done++; else if(s==="missed") missed++; });
+  var left = doses.length - done;
+  var ov = overdueVaxCount();
+  var na = nextAppointment();
+  h += '<div class="stats">';
+  h += '<div class="stat"><div class="num">'+doses.length+'</div><div class="lbl">'+esc(t("dosesToday"))+'</div></div>';
+  h += '<div class="stat"><div class="num">'+done+'</div><div class="lbl">'+esc(t("dosesDone"))+'</div></div>';
+  h += '<div class="stat"><div class="num">'+left+'</div><div class="lbl">'+esc(t("dosesLeft"))+'</div></div>';
+  h += '<div class="stat'+(missed?' alert':'')+'"><div class="num">'+missed+'</div><div class="lbl">'+esc(t("missedToday"))+'</div></div>';
+  h += '<div class="stat'+(ov?' alert':'')+'"><div class="num">'+ov+'</div><div class="lbl">'+esc(t("overdueVax"))+'</div></div>';
+  h += '</div>';
+
+  var refills = refillAlerts(); var exps = expiryAlerts();
+  if(refills.length || exps.length || ov){
+    h += '<section class="block"><h3>'+ICONS.alert+esc(t("alerts"))+'</h3><div class="grid">';
+    refills.forEach(function(r){ h += '<div class="note-box" style="margin:0"><b>'+esc(tx("refillTitle"))+':</b> '+esc(fill(tx("refillSoon"), {d:r.days, med:r.med.name, who:r.who}))+'</div>'; });
+    exps.forEach(function(e){ var who = memberById(e.r.memberId); h += '<div class="note-box" style="margin:0"><b>'+esc(e.st==="expired"?tx("expExpired"):tx("expSoon"))+':</b> '+esc(fill(tx("rxAlert"), {date:fmtDate(e.r.date), edate:fmtDate(e.r.expiry)}))+(who?' — '+esc(who.name):'')+'</div>'; });
+    if(ov) h += '<div class="note-box" style="margin:0"><b>'+esc(t("overdueVax"))+':</b> '+ov+'</div>';
+    h += '</div></section>';
+  }
+
+  /* Family Proof View */
+  h += '<section class="block"><h3>'+ICONS.users+esc(tx("proofView"))+'</h3><div class="grid c2">';
+  state.members.forEach(function(m){
+    var md = doses.filter(function(d){ return d.med.memberId === m.id; });
+    var dn = 0, ms = 0, last = null;
+    md.forEach(function(d){ var s = doseStatus(d); if(s==="done"){ dn++; if(d.entry && (!last || d.entry.confirmedAt > last.confirmedAt)) last = d.entry; } else if(s==="missed") ms++; });
+    h += '<div class="card pf-card"><div class="pf-head"><span class="avatar lg">'+esc(initials(m.name))+'</span><div><div class="ttl" style="font-weight:800;font-size:17px">'+esc(m.name)+'</div><div class="sub" style="color:var(--muted-solid);font-size:14px">'+esc(relLabel(m.relation))+(m.phone?' · '+esc(m.phone):'')+'</div></div></div>';
+    h += '<div class="pf-nums"><span><b>'+dn+'/'+md.length+'</b> '+esc(tx("pfTaken"))+'</span><span><b>'+(md.length-dn)+'</b> '+esc(tx("pfLeft"))+'</span>'+(ms?'<span style="color:var(--danger)"><b>'+ms+'</b> '+esc(t("missed"))+'</span>':'')+'</div>';
+    h += '<div style="margin-top:8px;font-size:14.5px">'+(last ? esc(tx("pfLastProof"))+': <b>'+esc(fmtDateTime(last.confirmedAt))+'</b> · '+esc(tx("pfBy"))+' '+esc(last.byName||"") : esc(tx("pfNone")))+'</div>';
+    if(ms > 0 && m.phone) h += '<div class="card-actions">'+callBtn(m.phone, tx("callRemind"), "remind")+'</div>';
+    else if(m.phone) h += '<div class="card-actions">'+callBtn(m.phone, tx("call"))+'</div>';
+    h += '</div>';
+  });
+  h += '</div></section>';
+
+  h += '<section class="block"><h3>'+ICONS.pill+esc(t("dosesToday"))+'</h3>';
+  if(!doses.length) h += '<div class="empty"><div class="big">'+esc(t("noDosesToday"))+'</div><p>'+esc(t("noDosesHint"))+'</p></div>';
+  else { h += '<div class="grid">'; doses.forEach(function(d){ h += doseCardHtml(d); }); h += '</div>'; }
+  h += '</section>';
+
+  h += '<section class="block"><h3>'+ICONS.steth+esc(t("upcomingAppts"))+'</h3>';
+  if(na){ var am = memberById(na.memberId); h += '<div class="card row-card"><div class="grow"><div class="ttl">'+esc(na.doctor)+'</div><div class="sub">'+esc(am?am.name:"")+' · '+esc(fmtDate(na.date))+' · '+esc(fmtTime(na.time))+(na.place?' · '+esc(na.place):'')+'</div></div><button type="button" class="btn ghost small" onclick="go(\'appts\')">'+esc(t("viewAll"))+'</button></div>'; }
+  else h += '<div class="empty"><p>'+esc(t("noAppts"))+'</p></div>';
+  h += '</section>';
+  return h;
+}
+/* ---------- MEDICINES ---------- */
+function timeRowHtml(val){
+  return '<div class="time-row"><input type="time" class="med-time" value="'+esc(val||"08:00")+'" required /><button type="button" class="icon-btn" onclick="this.parentNode.remove()" aria-label="Remove">'+ICONS.x+'</button></div>';
+}
+function addTimeRow(){
+  var list = document.getElementById("medTimes");
+  var div = document.createElement("div"); div.innerHTML = timeRowHtml("20:00");
+  list.appendChild(div.firstChild);
+}
+function viewMeds(){
+  var h = '<h2 class="vtitle">'+esc(t("medsTitle"))+'</h2><p class="vsub">'+esc(t("medsSub"))+'</p>';
+  if(state.members.length){
+    h += '<form class="addform" onsubmit="return submitMed(event)"><h3>'+esc(t("addMed"))+'</h3><div class="frow">';
+    h += '<div class="field"><label>'+esc(t("fMember"))+'</label><select id="medMember" required>'+memberOptions()+'</select></div>';
+    h += '<div class="field"><label>'+esc(t("fMedName"))+'</label><div class="inwrap"><input id="medName" required placeholder="'+esc(t("fMedNamePh"))+'" />'+micBtn("medName")+'</div></div>';
+    h += '<div class="field"><label>'+esc(t("fDose"))+'</label><input id="medDose" placeholder="'+esc(t("fDosePh"))+'" /></div>';
+    h += '<div class="field"><label>'+esc(tx("stock"))+'</label><input id="medStock" type="number" min="0" step="1" placeholder="30" /></div>';
+    h += '<div class="field"><label>'+esc(t("fStart"))+'</label><input id="medStart" type="date" required value="'+todayStr()+'" /></div>';
+    h += '<div class="field"><label>'+esc(t("fEnd"))+'</label><input id="medEnd" type="date" /></div>';
+    h += '<div class="field"><label>'+esc(t("fFreq"))+'</label><select id="medFreq"><option value="daily">'+esc(t("freqDaily"))+'</option><option value="alt">'+esc(t("freqAlt"))+'</option></select></div>';
+    h += '<div class="field"><label>'+esc(t("fNotes"))+'</label><input id="medNotes" placeholder="'+esc(t("fNotesPh"))+'" /></div>';
+    h += '</div><div class="field" style="margin-top:12px"><label>'+esc(t("fTimes"))+'</label><div class="times-list" id="medTimes">'+timeRowHtml("08:00")+'</div><div style="margin-top:8px"><button type="button" class="btn ghost small" onclick="addTimeRow()">'+ICONS.plus+esc(t("addTime"))+'</button></div></div>';
+    h += '<div class="form-actions"><button type="submit" class="btn">'+esc(t("save"))+'</button></div></form>';
+  }
+  if(!state.medicines.length){
+    h += '<div class="empty"><p>'+esc(t("noMeds"))+'</p></div>';
+  } else {
+    h += '<div class="grid">';
+    state.medicines.forEach(function(med){
+      var m = memberById(med.memberId);
+      var low = med.stock != null && med.stock !== "" && Math.floor(Number(med.stock)/(med.times.length||1)) <= 2;
+      h += '<div class="card row-card"><div class="grow"><div class="ttl">'+esc(med.name)+'</div><div class="sub">'+esc(m?m.name:"")+(med.dose?' · '+esc(med.dose):'')+' · '+med.times.map(fmtTime).join(", ")+' · '+(med.freq==="alt"?esc(t("freqAlt")):esc(t("freqDaily")))+'</div>';
+      h += '<div class="sub">'+esc(fmtDate(med.start))+(med.end?' → '+esc(fmtDate(med.end)):'')+(med.notes?' · '+esc(med.notes):'')+'</div>';
+      if(med.stock != null && med.stock !== "") h += '<div style="margin-top:8px"><span class="stock-badge'+(low?" low":"")+'">'+esc(fill(tx("stockLeft"), {n:med.stock}))+(low?' · ~'+Math.floor(Number(med.stock)/(med.times.length||1))+'d':'')+'</span></div>';
+      h += '<div class="card-actions"><button type="button" class="btn danger-ghost small" onclick="askDeleteMed(\''+med.id+'\')">'+ICONS.trash+esc(t("del"))+'</button></div>';
+      h += '</div></div>';
+    });
+    h += '</div>';
+  }
+  /* Proof history — last 30 days */
+  h += '<section class="block" style="margin-top:26px"><h3>'+ICONS.camera+esc(t("proofHistory"))+'</h3>';
+  h += '<div class="note-box">'+esc(tx("verifyNote"))+'</div>';
+  var since = addDays(todayStr(), -29);
+  var entries = state.doseLog.filter(function(e){ return e.date >= since; }).slice().sort(function(a,b){ return (b.date+b.time) < (a.date+a.time) ? -1 : 1; });
+  if(!entries.length) h += '<div class="empty"><p>'+esc(t("noProof"))+'</p></div>';
+  else {
+    var lastDate = "";
+    entries.forEach(function(e){
+      var med = medById(e.medId); var m = memberById(e.memberId);
+      if(e.date !== lastDate){ lastDate = e.date; h += '<div class="hist-date">'+(e.date===todayStr()?esc(t("groupToday"))+" · ":"")+esc(fmtDate(e.date))+'</div>'; }
+      h += '<div class="card dose-card" style="margin-bottom:10px"><div class="dose-time"><div class="t">'+esc(fmtTime(e.time))+'</div><div class="d">'+esc(t("scheduled"))+'</div></div><div class="dose-main">';
+      h += '<div class="med-name">'+esc(med?med.name:"—")+'</div><div class="meta">'+esc(m?m.name:"")+'</div>';
+      h += '<div class="proof-line">';
+      if(e.photo) h += '<img src="'+e.photo+'" alt="'+esc(t("photoAlt"))+'" onclick="viewPhoto(\''+e.id+'\')" />';
+      h += '<span><b>'+esc(t("confirmedAt"))+':</b> '+esc(fmtDateTime(e.confirmedAt))+'<br/><b>'+esc(t("confirmedBy"))+':</b> '+esc(e.byName||"")+(e.photo && e.capturedAt ? '<br/><b>'+esc(tx("capturedAt"))+':</b> '+esc(fmtDateTime(e.capturedAt)) : '')+'</span>';
+      if(e.photo) h += verifyBadge(e);
+      h += '</div>';
+      if(e.photo && (e.verifyStatus||"pending") === "pending"){
+        h += '<div class="verify-row"><select id="verBy-'+e.id+'">'+state.members.map(function(mm){ return '<option value="'+mm.id+'">'+esc(mm.name)+'</option>'; }).join("")+'</select>'
+          + '<button type="button" class="btn small" onclick="verifyDose(\''+e.id+'\',\'verified\')">'+esc(tx("verifyBtn"))+'</button>'
+          + '<button type="button" class="btn danger-ghost small" onclick="verifyDose(\''+e.id+'\',\'notclear\')">'+esc(tx("notClearBtn"))+'</button></div>';
+      }
+      h += '</div></div>';
+    });
+  }
+  h += '</section>';
+  return h;
+}
+function submitMed(ev){
+  ev.preventDefault();
+  var times = [];
+  var inputs = document.querySelectorAll(".med-time");
+  for(var i=0;i<inputs.length;i++) if(inputs[i].value) times.push(inputs[i].value);
+  if(!times.length) times = ["08:00"];
+  times.sort();
+  var stockVal = document.getElementById("medStock").value;
+  state.medicines.push({ id:uid(), memberId:document.getElementById("medMember").value, name:document.getElementById("medName").value.trim(),
+    dose:document.getElementById("medDose").value.trim(), times:times, start:document.getElementById("medStart").value || todayStr(),
+    end:document.getElementById("medEnd").value || "", freq:document.getElementById("medFreq").value,
+    notes:document.getElementById("medNotes").value.trim(), stock: stockVal === "" ? null : Math.max(0, parseInt(stockVal,10)||0) });
+  if(save()) toast(t("saved"));
+  render();
+  return false;
+}
+function askDeleteMed(id){
+  openConfirm(t("delMedQ"), t("delMedSub"), function(){
+    state.medicines = state.medicines.filter(function(x){ return x.id !== id; });
+    state.doseLog = state.doseLog.filter(function(x){ return x.medId !== id; });
+    save(); render(); toast(t("deleted"));
+  });
+}
+function undoDose(entryId){
+  var e = null; state.doseLog.forEach(function(x){ if(x.id===entryId) e = x; });
+  if(e){
+    var med = medById(e.medId);
+    if(med && med.stock != null && med.stock !== "") med.stock = Number(med.stock) + 1;
+    state.doseLog = state.doseLog.filter(function(x){ return x.id !== entryId; });
+    save(); render();
+  }
+}
+function verifyDose(entryId, status){
+  var sel = document.getElementById("verBy-" + entryId);
+  var by = sel ? memberById(sel.value) : null;
+  state.doseLog.forEach(function(x){ if(x.id===entryId){ x.verifyStatus = status; x.verifiedBy = by ? by.name : ""; } });
+  save(); render();
+}
+function viewPhoto(entryId){
+  var e = null; state.doseLog.forEach(function(x){ if(x.id===entryId) e = x; });
+  if(!e || !e.photo) return;
+  var med = medById(e.medId);
+  openViewer(med ? med.name : t("photoAlt"), esc(t("confirmedAt"))+": "+esc(fmtDateTime(e.confirmedAt))+(e.capturedAt ? " · "+esc(tx("capturedAt"))+": "+esc(fmtDateTime(e.capturedAt)) : ""), '<img class="full" src="'+e.photo+'" alt="'+esc(t("photoAlt"))+'" />');
+}
+
+/* ---------- DOSE MODAL + LIVE CAMERA ---------- */
+var camStream = null;
+function stopCam(){ if(camStream){ camStream.getTracks().forEach(function(tr){ tr.stop(); }); camStream = null; } }
+function openDoseModal(medId, date, time){
+  var med = medById(medId); if(!med) return;
+  var m = memberById(med.memberId);
+  doseCtx = { medId:medId, date:date, time:time };
+  dmPhotoData = null;
+  document.getElementById("dmTitle").textContent = t("dmTitle");
+  document.getElementById("dmSub").textContent = med.name + (med.dose ? " · " + med.dose : "") + " — " + (m ? m.name : "") + " · " + fmtTime(time);
+  document.getElementById("dmByLbl").textContent = t("dmBy");
+  var sel = document.getElementById("dmBy");
+  var opts = '<option value="">'+esc(t("whoSelf"))+" — "+esc(m ? m.name : "")+'</option>';
+  state.members.forEach(function(mm){ if(mm.id !== med.memberId) opts += '<option value="'+mm.id+'">'+esc(mm.name)+'</option>'; });
+  sel.innerHTML = opts;
+  document.getElementById("dmPhotoLbl").textContent = tx("photoOptional");
+  document.getElementById("dmCamStart").textContent = tx("camStart");
+  document.getElementById("dmCamSnap").textContent = tx("camSnap");
+  document.getElementById("dmCamRetake").textContent = tx("camRetake");
+  document.getElementById("dmCamMsg").textContent = tx("camNote");
+  document.getElementById("dmConfirm").textContent = t("dmConfirm");
+  document.getElementById("dmCancel").textContent = t("cancel");
+  resetCamUI();
+  document.getElementById("doseModalBack").classList.add("open");
+}
+function resetCamUI(){
+  stopCam();
+  var v = document.getElementById("dmVideo"), img = document.getElementById("dmPreviewImg");
+  v.style.display = "none"; img.style.display = "none";
+  document.getElementById("dmCamStart").style.display = "";
+  document.getElementById("dmCamSnap").style.display = "none";
+  document.getElementById("dmCamRetake").style.display = "none";
+}
+function closeDoseModal(){ stopCam(); document.getElementById("doseModalBack").classList.remove("open"); doseCtx = null; dmPhotoData = null; }
+document.getElementById("dmCamStart").addEventListener("click", function(){
+  var msg = document.getElementById("dmCamMsg");
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ msg.textContent = tx("camFail"); return; }
+  navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" }, audio:false }).then(function(stream){
+    camStream = stream;
+    var v = document.getElementById("dmVideo");
+    v.srcObject = stream; v.style.display = "block";
+    document.getElementById("dmPreviewImg").style.display = "none";
+    document.getElementById("dmCamStart").style.display = "none";
+    document.getElementById("dmCamSnap").style.display = "";
+    document.getElementById("dmCamRetake").style.display = "none";
+    msg.textContent = tx("camLive");
+    var p = v.play(); if(p && p.catch) p.catch(function(){});
+  }).catch(function(){ msg.textContent = tx("camFail"); });
+});
+document.getElementById("dmCamSnap").addEventListener("click", function(){
+  var v = document.getElementById("dmVideo");
+  if(!camStream || !v.videoWidth) return;
+  var c = document.getElementById("dmCanvas");
+  var scale = Math.min(1, 900 / v.videoWidth);
+  c.width = Math.round(v.videoWidth * scale); c.height = Math.round(v.videoHeight * scale);
+  c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+  var data = c.toDataURL("image/jpeg", 0.72);
+  dmPhotoData = { photo:data, capturedAt:new Date().toISOString() };
+  var img = document.getElementById("dmPreviewImg");
+  img.src = data; img.style.display = "block";
+  v.style.display = "none";
+  stopCam();
+  document.getElementById("dmCamSnap").style.display = "none";
+  document.getElementById("dmCamRetake").style.display = "";
+  document.getElementById("dmCamMsg").textContent = tx("capturedAt") + ": " + fmtDateTime(dmPhotoData.capturedAt);
+});
+document.getElementById("dmCamRetake").addEventListener("click", function(){
+  dmPhotoData = null;
+  document.getElementById("dmPreviewImg").style.display = "none";
+  document.getElementById("dmCamRetake").style.display = "none";
+  document.getElementById("dmCamStart").style.display = "";
+  document.getElementById("dmCamMsg").textContent = tx("camNote");
+});
+document.getElementById("dmCancel").addEventListener("click", closeDoseModal);
+document.getElementById("doseModalBack").addEventListener("click", function(e){ if(e.target === this) closeDoseModal(); });
+document.getElementById("dmConfirm").addEventListener("click", function(){
+  if(!doseCtx) return;
+  var med = medById(doseCtx.medId); if(!med) return;
+  var sel = document.getElementById("dmBy");
+  var byName, byId;
+  if(sel.value){ var bm = memberById(sel.value); byName = bm ? bm.name : ""; byId = sel.value; }
+  else { var owner = memberById(med.memberId); byName = owner ? owner.name : ""; byId = med.memberId; }
+  var entry = { id:uid(), medId:med.id, memberId:med.memberId, date:doseCtx.date, time:doseCtx.time,
+    confirmedAt:new Date().toISOString(), byId:byId, byName:byName,
+    photo: dmPhotoData ? dmPhotoData.photo : null, capturedAt: dmPhotoData ? dmPhotoData.capturedAt : null,
+    verifyStatus: dmPhotoData ? "pending" : null, verifiedBy:"" };
+  state.doseLog = state.doseLog.filter(function(x){ return !(x.medId===entry.medId && x.date===entry.date && x.time===entry.time); });
+  state.doseLog.push(entry);
+  if(med.stock != null && med.stock !== "") med.stock = Math.max(0, Number(med.stock) - 1);
+  var ok = save();
+  closeDoseModal();
+  render();
+  if(ok) toast(t("doseDoneToast"));
+});
+/* ---------- VITALS ---------- */
+var vitalMemberId = null, vitalType = "bp";
+function vitalStamp(v){
+  if(v.type === "bp"){
+    if(v.sys >= 140 || v.dia >= 90) return { lbl:tx("stampHigh"), cls:"over" };
+    if(v.sys < 90 || v.dia < 60) return { lbl:tx("stampLow"), cls:"due" };
+    return { lbl:tx("stampNormal"), cls:"ok" };
+  }
+  if(v.type === "sugar"){
+    if(v.ctx === "fasting"){ if(v.value > 125) return { lbl:tx("stampHigh"), cls:"over" }; if(v.value < 70) return { lbl:tx("stampLow"), cls:"due" }; return { lbl:tx("stampNormal"), cls:"ok" }; }
+    if(v.ctx === "post"){ if(v.value >= 200) return { lbl:tx("stampHigh"), cls:"over" }; if(v.value >= 140) return { lbl:tx("stampHigh"), cls:"due" }; if(v.value < 70) return { lbl:tx("stampLow"), cls:"due" }; return { lbl:tx("stampNormal"), cls:"ok" }; }
+    if(v.value > 200) return { lbl:tx("stampHigh"), cls:"over" };
+    if(v.value < 70) return { lbl:tx("stampLow"), cls:"due" };
+    return { lbl:tx("stampNormal"), cls:"ok" };
+  }
+  return null;
+}
+function vitalText(v){
+  if(v.type === "bp") return v.sys + "/" + v.dia + " mmHg";
+  if(v.type === "sugar") return v.value + " mg/dL · " + (v.ctx === "fasting" ? tx("ctxFast") : v.ctx === "post" ? tx("ctxPost") : tx("ctxRandom"));
+  return v.value + " kg";
+}
+function vitalChartHtml(list, type){
+  var pts = list.slice(0, 12).reverse();
+  if(pts.length < 2) return "";
+  function series(get){
+    var vals = pts.map(get);
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    if(max === min){ max += 1; min -= 1; }
+    var padV = (max - min) * 0.15; max += padV; min -= padV;
+    return pts.map(function(p, i){
+      var x = 30 + (i * (340 / (pts.length - 1)));
+      var y = 110 - ((get(p) - min) / (max - min)) * 90;
+      return x.toFixed(1) + "," + y.toFixed(1);
+    }).join(" ");
+  }
+  var lines = "";
+  if(type === "bp"){
+    lines += '<polyline points="'+series(function(p){ return p.sys; })+'" fill="none" stroke="#bf3524" stroke-width="2.5" />';
+    lines += '<polyline points="'+series(function(p){ return p.dia; })+'" fill="none" stroke="#0b7a55" stroke-width="2.5" />';
+  } else {
+    lines += '<polyline points="'+series(function(p){ return p.value; })+'" fill="none" stroke="#0b7a55" stroke-width="2.5" />';
+  }
+  var labels = pts.map(function(p, i){ var x = 30 + (i * (340 / (pts.length - 1))); return '<text x="'+x.toFixed(0)+'" y="128" font-size="9" text-anchor="middle" fill="#577065">'+esc(p.date.slice(5))+'</text>'; }).join("");
+  return '<div class="chart-wrap"><div style="font-weight:800;font-size:14.5px;margin-bottom:6px">'+esc(tx("vChart"))+'</div><svg viewBox="0 0 400 135">'+lines+labels+'</svg></div>';
+}
+function viewVitals(){
+  var h = '<h2 class="vtitle">'+esc(tx("vitalsTitle"))+'</h2><p class="vsub">'+esc(tx("vitalsSub"))+'</p>';
+  if(!state.members.length){ h += '<div class="empty"><div class="big">'+esc(t("noMembersTitle"))+'</div><p>'+esc(t("noMembersSub"))+'</p><button type="button" class="btn" onclick="goFamily()">'+esc(t("addMemberBtn"))+'</button></div>'; return h; }
+  if(!vitalMemberId || !memberById(vitalMemberId)) vitalMemberId = state.members[0].id;
+  h += '<div class="field" style="margin-bottom:14px;max-width:420px"><label>'+esc(tx("selectMember"))+'</label><select onchange="vitalMemberId=this.value;render()">'+memberOptions(vitalMemberId)+'</select></div>';
+  h += '<form class="addform" onsubmit="return submitVital(event)"><div class="frow">';
+  h += '<div class="field"><label>'+esc(tx("vType"))+'</label><select id="vTypeSel" onchange="vitalType=this.value;render()"><option value="bp"'+(vitalType==="bp"?" selected":"")+'>'+esc(tx("vBP"))+'</option><option value="sugar"'+(vitalType==="sugar"?" selected":"")+'>'+esc(tx("vSugar"))+'</option><option value="weight"'+(vitalType==="weight"?" selected":"")+'>'+esc(tx("vWeight"))+'</option></select></div>';
+  h += '<div class="field"><label>'+esc(tx("vDate"))+'</label><input id="vDateIn" type="date" required value="'+todayStr()+'" /></div>';
+  if(vitalType === "bp"){
+    h += '<div class="field"><label>'+esc(tx("vSys"))+'</label><input id="vSysIn" type="number" min="40" max="300" required placeholder="120" /></div>';
+    h += '<div class="field"><label>'+esc(tx("vDia"))+'</label><input id="vDiaIn" type="number" min="20" max="200" required placeholder="80" /></div>';
+  } else if(vitalType === "sugar"){
+    h += '<div class="field"><label>'+esc(tx("vSugarVal"))+'</label><input id="vSugarIn" type="number" min="20" max="600" required placeholder="110" /></div>';
+    h += '<div class="field"><label>'+esc(tx("vSugarCtx"))+'</label><select id="vCtxSel"><option value="fasting">'+esc(tx("ctxFast"))+'</option><option value="post">'+esc(tx("ctxPost"))+'</option><option value="random">'+esc(tx("ctxRandom"))+'</option></select></div>';
+  } else {
+    h += '<div class="field"><label>'+esc(tx("vWeightVal"))+'</label><input id="vWeightIn" type="number" min="1" max="400" step="0.1" required placeholder="65" /></div>';
+  }
+  h += '</div><div class="form-actions"><button type="submit" class="btn">'+esc(t("save"))+'</button></div></form>';
+  var list = (state.vitals || []).filter(function(v){ return v.memberId === vitalMemberId && v.type === vitalType; }).slice().sort(function(a,b){ return (b.date + (b.at||"")) < (a.date + (a.at||"")) ? -1 : 1; });
+  h += '<section class="block"><h3>'+ICONS.clock+esc(tx("vHistory"))+'</h3>';
+  if(!list.length) h += '<div class="empty"><p>'+esc(tx("vNoData"))+'</p></div>';
+  else {
+    h += vitalChartHtml(list, vitalType);
+    h += '<div class="grid" style="margin-top:12px">';
+    list.slice(0, 20).forEach(function(v){
+      var st = vitalStamp(v);
+      h += '<div class="card row-card"><div class="grow"><div class="ttl">'+esc(vitalText(v))+'</div><div class="sub">'+esc(fmtDate(v.date))+'</div></div>'+(st?'<span class="badge '+st.cls+'">'+esc(st.lbl)+'</span>':'')+'<button type="button" class="btn danger-ghost small" onclick="deleteVital(\''+v.id+'\')">'+ICONS.trash+'</button></div>';
+    });
+    h += '</div>';
+  }
+  h += '</section>';
+  return h;
+}
+function submitVital(ev){
+  ev.preventDefault();
+  var v = { id:uid(), memberId:vitalMemberId, type:vitalType, date:document.getElementById("vDateIn").value || todayStr(), at:new Date().toISOString() };
+  if(vitalType === "bp"){ v.sys = parseInt(document.getElementById("vSysIn").value, 10); v.dia = parseInt(document.getElementById("vDiaIn").value, 10); if(!(v.sys > 0 && v.dia > 0)) return false; }
+  else if(vitalType === "sugar"){ v.value = parseInt(document.getElementById("vSugarIn").value, 10); v.ctx = document.getElementById("vCtxSel").value; if(!(v.value > 0)) return false; }
+  else { v.value = parseFloat(document.getElementById("vWeightIn").value); if(!(v.value > 0)) return false; }
+  if(!state.vitals) state.vitals = [];
+  state.vitals.push(v);
+  if(save()) toast(t("saved"));
+  render();
+  return false;
+}
+function deleteVital(id){ state.vitals = (state.vitals || []).filter(function(x){ return x.id !== id; }); save(); render(); toast(t("deleted")); }
+
+/* ---------- VACCINES ---------- */
+function viewVax(){
+  var h = '<h2 class="vtitle">'+esc(t("vaxTitle"))+'</h2><p class="vsub">'+esc(t("vaxSub"))+'</p>';
+  var kids = state.members.filter(function(m){ return m.dob; });
+  if(!kids.length){ h += '<div class="empty"><p>'+esc(t("noChild"))+'</p></div>'; return h; }
+  if(!vaxMemberId || !memberById(vaxMemberId)) vaxMemberId = kids[0].id;
+  var child = memberById(vaxMemberId);
+  h += '<div class="field" style="margin-bottom:14px"><label>'+esc(t("selectChild"))+'</label><select class="member-select" onchange="vaxMemberId=this.value;render()">'+kids.map(function(m){ return '<option value="'+m.id+'"'+(m.id===vaxMemberId?" selected":"")+'>'+esc(m.name)+' ('+esc(ageStr(m.dob))+')</option>'; }).join("")+'</select></div>';
+  var allGiven = true;
+  h += '<div class="card">';
+  UIP.forEach(function(v){
+    var s = vaxStatus(child, v);
+    var badge = s.st === "given" ? '<span class="badge ok">'+esc(t("vaxGiven"))+'</span>' : s.st === "over" ? '<span class="badge over">'+esc(t("vaxOverdue"))+'</span>' : s.st === "due" ? '<span class="badge due">'+esc(t("vaxDueSoon"))+'</span>' : '<span class="badge up">'+esc(t("vaxUpcoming"))+'</span>';
+    if(s.st === "over" || s.st === "due") allGiven = false;
+    h += '<div class="vax-row"><div class="grow"><div style="font-weight:800">'+esc(state.lang === "hi" ? v.hi : v.en)+' '+badge+'</div>';
+    h += '<div class="sub" style="color:var(--muted-solid);font-size:14px">'+esc(t("atAge"))+': '+esc(state.lang === "hi" ? v.ageLbl.hi : v.ageLbl.en)+' · '+esc(t("dueOn"))+': '+esc(fmtDate(s.due || dueDate(child.dob, v.due)))+'</div>';
+    if(s.st === "given"){
+      h += '<div style="font-size:14.5px">'+esc(t("givenOn"))+': '+esc(fmtDate(s.given))+' <button type="button" class="btn ghost small" onclick="undoVax(\''+v.key+'\')">'+esc(t("undo"))+'</button></div>';
+    } else {
+      h += '<form class="mark-form" onsubmit="return markVax(event, \''+v.key+'\')"><input type="date" id="vaxDate-'+v.key+'" value="'+todayStr()+'" max="'+todayStr()+'" required /><button type="submit" class="btn small">'+esc(t("markBtn"))+'</button><span style="font-size:13.5px;color:var(--muted-solid)">'+esc(t("markGiven"))+'</span></form>';
+    }
+    h += '</div></div>';
+  });
+  h += '</div>';
+  if(allGiven) h += '<div class="note-box" style="margin-top:14px">'+esc(t("allDone"))+'</div>';
+  return h;
+}
+function markVax(ev, key){
+  ev.preventDefault();
+  var d = document.getElementById("vaxDate-" + key).value;
+  if(!d) return false;
+  if(!state.vaccines[vaxMemberId]) state.vaccines[vaxMemberId] = {};
+  state.vaccines[vaxMemberId][key] = d;
+  if(save()) toast(t("saved"));
+  render();
+  return false;
+}
+function undoVax(key){
+  openConfirm(t("confirmUndoVax"), "", function(){
+    if(state.vaccines[vaxMemberId]) delete state.vaccines[vaxMemberId][key];
+    save(); render();
+  });
+}
+
+/* ---------- APPOINTMENTS ---------- */
+function apptCardHtml(a){
+  var m = memberById(a.memberId);
+  var h = '<div class="card row-card"><div class="grow"><div class="ttl">'+esc(a.doctor)+'</div><div class="sub">'+esc(m ? m.name : "")+' · '+esc(fmtDate(a.date))+' · '+esc(fmtTime(a.time))+(a.place ? ' · '+esc(a.place) : '')+(a.reason ? ' · '+esc(a.reason) : '')+'</div>';
+  h += '<div class="card-actions">';
+  if(a.done) h += '<span class="badge ok">'+esc(t("doneLbl"))+'</span>';
+  else h += '<button type="button" class="btn soft small" onclick="toggleApptDone(\''+a.id+'\')">'+esc(t("markDone"))+'</button>';
+  h += '<button type="button" class="btn danger-ghost small" onclick="askDeleteAppt(\''+a.id+'\')">'+ICONS.trash+esc(t("del"))+'</button>';
+  h += '</div></div></div>';
+  return h;
+}
+function viewAppts(){
+  var h = '<h2 class="vtitle">'+esc(t("apptTitle"))+'</h2><p class="vsub">'+esc(t("apptSub"))+'</p>';
+  if(state.members.length){
+    h += '<form class="addform" onsubmit="return submitAppt(event)"><h3>'+esc(t("addAppt"))+'</h3><div class="frow">';
+    h += '<div class="field"><label>'+esc(t("fMember"))+'</label><select id="apMember" required>'+memberOptions()+'</select></div>';
+    h += '<div class="field"><label>'+esc(t("fDoctor"))+'</label><div class="inwrap"><input id="apDoctor" required placeholder="'+esc(t("fDoctorPh"))+'" />'+micBtn("apDoctor")+'</div></div>';
+    h += '<div class="field"><label>'+esc(t("fPlace"))+'</label><input id="apPlace" placeholder="'+esc(t("fPlacePh"))+'" /></div>';
+    h += '<div class="field"><label>'+esc(t("fDate"))+'</label><input id="apDate" type="date" required value="'+todayStr()+'" /></div>';
+    h += '<div class="field"><label>'+esc(t("fTime"))+'</label><input id="apTime" type="time" required value="10:00" /></div>';
+    h += '<div class="field"><label>'+esc(t("fReason"))+'</label><input id="apReason" placeholder="'+esc(t("fReasonPh"))+'" /></div>';
+    h += '</div><div class="form-actions"><button type="submit" class="btn">'+esc(t("save"))+'</button></div></form>';
+  }
+  var todayS = todayStr();
+  var up = state.appointments.filter(function(a){ return !a.done && a.date >= todayS; }).sort(function(a,b){ return (a.date + a.time) < (b.date + b.time) ? -1 : 1; });
+  var past = state.appointments.filter(function(a){ return a.done || a.date < todayS; }).sort(function(a,b){ return (a.date + a.time) > (b.date + b.time) ? -1 : 1; });
+  if(!state.appointments.length) h += '<div class="empty"><p>'+esc(t("noApptYet"))+'</p></div>';
+  if(up.length){ h += '<section class="block"><h3>'+ICONS.cal+esc(t("upcoming"))+'</h3><div class="grid">'; up.forEach(function(a){ h += apptCardHtml(a); }); h += '</div></section>'; }
+  if(past.length){ h += '<section class="block"><h3>'+ICONS.clock+esc(t("past"))+'</h3><div class="grid">'; past.forEach(function(a){ h += apptCardHtml(a); }); h += '</div></section>'; }
+  return h;
+}
+function submitAppt(ev){
+  ev.preventDefault();
+  state.appointments.push({ id:uid(), memberId:document.getElementById("apMember").value, doctor:document.getElementById("apDoctor").value.trim(),
+    place:document.getElementById("apPlace").value.trim(), date:document.getElementById("apDate").value || todayStr(),
+    time:document.getElementById("apTime").value || "10:00", reason:document.getElementById("apReason").value.trim(), done:false });
+  if(save()) toast(t("saved"));
+  render();
+  return false;
+}
+function toggleApptDone(id){ state.appointments.forEach(function(a){ if(a.id === id) a.done = true; }); save(); render(); }
+function askDeleteAppt(id){ openConfirm(t("delApptQ"), "", function(){ state.appointments = state.appointments.filter(function(x){ return x.id !== id; }); save(); render(); toast(t("deleted")); }); }
+
+/* ---------- REPORTS ---------- */
+var pendingReportFile = null;
+function onReportFile(input){
+  pendingReportFile = null;
+  var f = input.files && input.files[0];
+  if(!f) return;
+  if(f.size > 3.5 * 1024 * 1024){ toast(t("fileTooBig")); input.value = ""; return; }
+  var rd = new FileReader();
+  rd.onload = function(){ pendingReportFile = { data:rd.result, type:f.type, name:f.name }; };
+  rd.readAsDataURL(f);
+}
+function viewReports(){
+  var h = '<h2 class="vtitle">'+esc(t("repTitle"))+'</h2><p class="vsub">'+esc(t("repSub"))+'</p>';
+  if(state.members.length){
+    h += '<form class="addform" onsubmit="return submitReport(event)"><h3>'+esc(t("addRep"))+'</h3><div class="frow">';
+    h += '<div class="field"><label>'+esc(t("fMember"))+'</label><select id="repMember" required>'+memberOptions()+'</select></div>';
+    h += '<div class="field"><label>'+esc(t("fRepTitle"))+'</label><div class="inwrap"><input id="repTitleIn" required placeholder="'+esc(t("fRepTitlePh"))+'" />'+micBtn("repTitleIn")+'</div></div>';
+    h += '<div class="field"><label>'+esc(tx("kind"))+'</label><select id="repKind"><option value="report">'+esc(tx("kindReport"))+'</option><option value="prescription">'+esc(tx("kindRx"))+'</option></select></div>';
+    h += '<div class="field"><label>'+esc(tx("fExpiry"))+'</label><input id="repExpiry" type="date" /></div>';
+    h += '<div class="field"><label>'+esc(t("fDate"))+'</label><input id="repDate" type="date" value="'+todayStr()+'" /></div>';
+    h += '<div class="field"><label>'+esc(t("fFile"))+'</label><input id="repFile" type="file" accept="image/*,application/pdf" onchange="onReportFile(this)" /></div>';
+    h += '</div><div class="form-actions"><button type="submit" class="btn">'+esc(t("save"))+'</button></div></form>';
+  }
+  if(!state.reports.length){ h += '<div class="empty"><p>'+esc(t("noReports"))+'</p></div>'; return h; }
+  var todayS = todayStr(), soon = addDays(todayS, 30);
+  h += '<div class="grid">';
+  state.reports.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; }).forEach(function(r){
+    var m = memberById(r.memberId);
+    var isImg = r.fileType && r.fileType.indexOf("image") === 0;
+    h += '<div class="card row-card">';
+    if(isImg) h += '<img class="thumb" src="'+r.fileData+'" alt="" />';
+    else h += '<div class="pdf-thumb">'+ICONS.file+'<span>PDF</span></div>';
+    h += '<div class="grow"><div class="ttl">'+esc(r.title)+'</div><div class="sub">'+esc(m ? m.name : "")+' · '+esc(fmtDate(r.date))+' · '+(r.kind === "prescription" ? esc(tx("kindRx")) : esc(tx("kindReport")))+'</div>';
+    if(r.kind === "prescription" && r.expiry){
+      var eb = r.expiry < todayS ? '<span class="badge over">'+esc(tx("expExpired"))+'</span>' : r.expiry <= soon ? '<span class="badge due">'+esc(tx("expSoon"))+'</span>' : '<span class="badge up">'+esc(fmtDate(r.expiry))+'</span>';
+      h += '<div style="margin-top:6px">'+eb+' <span style="font-size:13.5px">'+esc(tx("fExpiry"))+': '+esc(fmtDate(r.expiry))+'</span></div>';
+    }
+    h += '<div class="card-actions"><button type="button" class="btn soft small" onclick="viewReport(\''+r.id+'\')">'+esc(t("view"))+'</button><a class="btn ghost small" href="'+r.fileData+'" download="'+esc(r.fileName || "report")+'">'+esc(t("download"))+'</a><button type="button" class="btn danger-ghost small" onclick="askDeleteReport(\''+r.id+'\')">'+ICONS.trash+esc(t("del"))+'</button></div>';
+    h += '</div></div>';
+  });
+  h += '</div>';
+  return h;
+}
+function submitReport(ev){
+  ev.preventDefault();
+  if(!pendingReportFile){ toast(t("fFile")); return false; }
+  var pf = pendingReportFile; pendingReportFile = null;
+  state.reports.push({ id:uid(), memberId:document.getElementById("repMember").value, title:document.getElementById("repTitleIn").value.trim(),
+    kind:document.getElementById("repKind").value, expiry:document.getElementById("repExpiry").value || "",
+    date:document.getElementById("repDate").value || todayStr(), fileData:pf.data, fileType:pf.type, fileName:pf.name });
+  if(save()) toast(t("saved"));
+  render();
+  return false;
+}
+function viewReport(id){
+  var r = null; state.reports.forEach(function(x){ if(x.id === id) r = x; });
+  if(!r) return;
+  var m = memberById(r.memberId);
+  var body = (r.fileType && r.fileType.indexOf("image") === 0)
+    ? '<img class="full" src="'+r.fileData+'" alt="'+esc(r.title)+'" />'
+    : '<iframe src="'+r.fileData+'" title="'+esc(r.title)+'"></iframe>';
+  openViewer(r.title, esc(m ? m.name : "") + " · " + esc(fmtDate(r.date)), body);
+}
+function askDeleteReport(id){ openConfirm(t("delRepQ"), "", function(){ state.reports = state.reports.filter(function(x){ return x.id !== id; }); save(); render(); toast(t("deleted")); }); }
+
+/* ---------- FAMILY + EMERGENCY CARD ---------- */
+function viewFamily(){
+  var h = '<h2 class="vtitle">'+esc(t("famTitle"))+'</h2><p class="vsub">'+esc(t("famSub"))+'</p>';
+  var bloods = ["", "A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
+  h += '<form class="addform" id="memberFormWrap" onsubmit="return submitMember(event)"><h3>'+esc(t("addMember"))+'</h3><div class="frow">';
+  h += '<div class="field"><label>'+esc(t("fName"))+'</label><div class="inwrap"><input id="fmName" required placeholder="'+esc(t("fNamePh"))+'" />'+micBtn("fmName")+'</div></div>';
+  h += '<div class="field"><label>'+esc(t("fRelation"))+'</label><select id="fmRel">'+relOptions("relSelf")+'</select></div>';
+  h += '<div class="field"><label>'+esc(t("fDob"))+'</label><input id="fmDob" type="date" /></div>';
+  h += '<div class="field"><label>'+esc(t("fGender"))+'</label><select id="fmGender"><option value="male">'+esc(t("gMale"))+'</option><option value="female">'+esc(t("gFemale"))+'</option><option value="other">'+esc(t("gOther"))+'</option></select></div>';
+  h += '<div class="field"><label>'+esc(tx("phone"))+'</label><input id="fmPhone" type="tel" placeholder="+91…" /></div>';
+  h += '<div class="field"><label>'+esc(tx("blood"))+'</label><select id="fmBlood">'+bloods.map(function(b){ return '<option value="'+b+'">'+(b || "—")+'</option>'; }).join("")+'</select></div>';
+  h += '<div class="field"><label>'+esc(tx("allergies"))+'</label><input id="fmAllergies" placeholder="'+esc(tx("allergiesPh"))+'" /></div>';
+  h += '<div class="field"><label>'+esc(tx("emContact"))+'</label><input id="fmEmName" /></div>';
+  h += '<div class="field"><label>'+esc(tx("emPhone"))+'</label><input id="fmEmPhone" type="tel" /></div>';
+  h += '<div class="field"><label>'+esc(tx("doctorName"))+'</label><input id="fmDocName" /></div>';
+  h += '<div class="field"><label>'+esc(tx("doctorPhone"))+'</label><input id="fmDocPhone" type="tel" /></div>';
+  h += '</div><div class="form-actions"><button type="submit" class="btn">'+esc(t("save"))+'</button></div></form>';
+  if(!state.members.length){ h += '<div class="empty"><div class="big">'+esc(t("noMembersTitle"))+'</div><p>'+esc(t("noMembersSub"))+'</p></div>'; return h; }
+  h += '<div class="grid c2">';
+  state.members.forEach(function(m){
+    var mc = state.medicines.filter(function(x){ return x.memberId === m.id; }).length;
+    var ac = state.appointments.filter(function(x){ return x.memberId === m.id && !x.done; }).length;
+    h += '<div class="card"><div class="pf-head" style="display:flex;gap:12px;align-items:center"><span class="avatar lg">'+esc(initials(m.name))+'</span><div><div style="font-weight:800;font-size:18px">'+esc(m.name)+'</div><div style="color:var(--muted-solid);font-size:14px">'+esc(relLabel(m.relation))+(m.dob ? ' · '+esc(ageStr(m.dob)) : '')+'</div></div></div>';
+    h += '<div class="pf-nums" style="display:flex;gap:14px;margin-top:10px;font-size:14.5px;flex-wrap:wrap"><span><b>'+mc+'</b> '+esc(t("medsCount"))+'</span><span><b>'+pendingVaxCount(m.id)+'</b> '+esc(t("vaxPending"))+'</span><span><b>'+ac+'</b> '+esc(t("apptCount"))+'</span></div>';
+    if(m.phone) h += '<div class="card-actions">'+callBtn(m.phone, tx("call") + " · " + m.phone)+'</div>';
+    h += '<div class="em-card"><h4>'+esc(tx("emergencyCard"))+'</h4>';
+    h += '<div class="em-row"><span class="k">'+esc(tx("blood"))+'</span><span class="v">'+esc(m.bloodGroup || tx("notSet"))+'</span></div>';
+    h += '<div class="em-row"><span class="k">'+esc(tx("allergies"))+'</span><span class="v">'+esc(m.allergies || tx("notSet"))+'</span></div>';
+    h += '<div class="em-row"><span class="k">'+esc(tx("emContact"))+'</span><span class="v">'+esc(m.emergencyName || tx("notSet"))+'</span>'+(m.emergencyPhone ? callBtn(m.emergencyPhone, tx("call")) : '')+'</div>';
+    h += '<div class="em-row"><span class="k">'+esc(tx("doctorName"))+'</span><span class="v">'+esc(m.doctorName || tx("notSet"))+'</span>'+(m.doctorPhone ? callBtn(m.doctorPhone, tx("call")) : '')+'</div>';
+    h += '</div>';
+    h += '<div class="card-actions"><button type="button" class="btn danger-ghost small" onclick="askDeleteMember(\''+m.id+'\')">'+ICONS.trash+esc(t("del"))+'</button></div>';
+    h += '</div>';
+  });
+  h += '</div>';
+  return h;
+}
+function submitMember(ev){
+  ev.preventDefault();
+  state.members.push({ id:uid(), name:document.getElementById("fmName").value.trim(), relation:document.getElementById("fmRel").value,
+    dob:document.getElementById("fmDob").value || "", gender:document.getElementById("fmGender").value,
+    phone:document.getElementById("fmPhone").value.trim(), bloodGroup:document.getElementById("fmBlood").value,
+    allergies:document.getElementById("fmAllergies").value.trim(), emergencyName:document.getElementById("fmEmName").value.trim(),
+    emergencyPhone:document.getElementById("fmEmPhone").value.trim(), doctorName:document.getElementById("fmDocName").value.trim(),
+    doctorPhone:document.getElementById("fmDocPhone").value.trim() });
+  if(save()) toast(t("saved"));
+  render();
+  return false;
+}
+function askDeleteMember(id){
+  openConfirm(t("delMemberQ"), t("delMemberSub"), function(){
+    state.members = state.members.filter(function(x){ return x.id !== id; });
+    var medIds = {}; state.medicines.forEach(function(x){ if(x.memberId === id) medIds[x.id] = 1; });
+    state.medicines = state.medicines.filter(function(x){ return x.memberId !== id; });
+    state.doseLog = state.doseLog.filter(function(x){ return x.memberId !== id && !medIds[x.medId]; });
+    state.appointments = state.appointments.filter(function(x){ return x.memberId !== id; });
+    state.reports = state.reports.filter(function(x){ return x.memberId !== id; });
+    state.vitals = (state.vitals || []).filter(function(x){ return x.memberId !== id; });
+    delete state.vaccines[id];
+    save(); render(); toast(t("deleted"));
+  });
+}
+
+/* ---------- MORE: MONTHLY REPORT + BACKUP + RESET ---------- */
+function viewMore(){
+  var h = '<h2 class="vtitle">'+esc(tx("monthlyTitle"))+'</h2>';
+  var now = new Date();
+  var monthStart = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-01";
+  var todayS = todayStr();
+  var total = 0, taken = 0, missed = 0, pending = 0;
+  var perMember = {};
+  state.members.forEach(function(m){ perMember[m.id] = { name:m.name, total:0, taken:0, missed:0 }; });
+  var d = monthStart;
+  while(d <= todayS){
+    dosesForDate(d).forEach(function(dd){
+      var s = doseStatus(dd);
+      total++;
+      if(perMember[dd.med.memberId]){ perMember[dd.med.memberId].total++; }
+      if(s === "done"){ taken++; if(perMember[dd.med.memberId]) perMember[dd.med.memberId].taken++; }
+      else if(s === "missed"){ missed++; if(perMember[dd.med.memberId]) perMember[dd.med.memberId].missed++; }
+      else pending++;
+    });
+    d = addDays(d, 1);
+  }
+  var monthName = now.toLocaleDateString(locale(), { month:"long", year:"numeric" });
+  h += '<p class="vsub">'+esc(monthName)+'</p>';
+  h += '<div class="stats"><div class="stat"><div class="num">'+taken+'</div><div class="lbl">'+esc(tx("mTaken"))+'</div></div>'
+    + '<div class="stat'+(missed?' alert':'')+'"><div class="num">'+missed+'</div><div class="lbl">'+esc(tx("mMissed"))+'</div></div>'
+    + '<div class="stat"><div class="num">'+pending+'</div><div class="lbl">'+esc(tx("mPending"))+'</div></div>'
+    + '<div class="stat"><div class="num">'+(total ? Math.round(taken / total * 100) : 100)+'%</div><div class="lbl">'+esc(tx("mAdherence"))+'</div></div></div>';
+  h += '<div class="card" style="margin-bottom:20px"><table class="mini"><tr><th>'+esc(tx("memberLbl"))+'</th><th>'+esc(tx("mTaken"))+'</th><th>'+esc(tx("mMissed"))+'</th><th>'+esc(tx("mAdherence"))+'</th></tr>';
+  state.members.forEach(function(m){
+    var p = perMember[m.id];
+    h += '<tr><td><b>'+esc(p.name)+'</b></td><td>'+p.taken+' / '+p.total+'</td><td>'+p.missed+'</td><td>'+(p.total ? Math.round(p.taken / p.total * 100) : 100)+'%</td></tr>';
+  });
+  h += '</table></div>';
+  h += '<section class="block"><h3>'+ICONS.steth+esc(tx("mUpcoming"))+'</h3>';
+  var ups = state.appointments.filter(function(a){ return !a.done && a.date >= todayS; }).sort(function(a,b){ return (a.date + a.time) < (b.date + b.time) ? -1 : 1; });
+  if(!ups.length) h += '<div class="empty"><p>'+esc(t("noAppts"))+'</p></div>';
+  else { h += '<div class="grid">'; ups.forEach(function(a){ h += apptCardHtml(a); }); h += '</div>'; }
+  h += '</section>';
+  h += '<section class="block"><h3>'+ICONS.download+esc(t("backupTitle"))+'</h3><div class="card"><p style="margin-top:0">'+esc(t("backupSub"))+'</p><div class="form-actions" style="margin-top:0"><button type="button" class="btn" onclick="exportBackup()">'+ICONS.download+esc(t("exportBtn"))+'</button><button type="button" class="btn ghost" onclick="document.getElementById(\'importFile\').click()">'+ICONS.upload+esc(t("importBtn"))+'</button></div></div></section>';
+  h += '<section class="block"><h3>'+ICONS.alert+esc(tx("settingsTitle"))+'</h3><div class="danger-zone"><div style="font-weight:800;font-size:17px;color:var(--danger)">'+esc(tx("resetTitle"))+'</div><p style="margin:6px 0 14px">'+esc(tx("resetSub"))+'</p><button type="button" class="btn" style="background:var(--danger)" onclick="askReset()">'+esc(tx("resetBtn"))+'</button></div></section>';
+  return h;
+}
+function exportBackup(){
+  var blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "family-health-backup-" + todayStr() + ".json";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  toast(t("exportOk"));
+}
+document.getElementById("importFile").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  this.value = "";
+  if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    try {
+      var s = JSON.parse(rd.result);
+      if(!s || !Array.isArray(s.members)) throw new Error("bad");
+      var d = defaultState();
+      for(var k in d){ if(s[k] === undefined) s[k] = d[k]; }
+      state = s;
+      save(); render(); toast(t("importOk"));
+    } catch(e){ toast(t("importBad")); }
+  };
+  rd.readAsText(f);
+});
+function askReset(){
+  openConfirm(tx("resetQ"), tx("resetSubQ"), function(){
+    try { localStorage.removeItem(LS_KEY); } catch(e){}
+    state = defaultState();
+    view = "home"; vaxMemberId = null; vitalMemberId = null;
+    save(); render(); toast(tx("resetDone"));
+  });
+}
+
+/* ---------- VIEWER + CONFIRM MODALS ---------- */
+function openViewer(title, sub, bodyHtml){
+  document.getElementById("vmTitle").textContent = title;
+  document.getElementById("vmSub").innerHTML = sub || "";
+  document.getElementById("vmBody").innerHTML = bodyHtml;
+  document.getElementById("vmClose").textContent = t("cancel");
+  document.getElementById("viewModalBack").classList.add("open");
+}
+document.getElementById("vmClose").addEventListener("click", function(){ document.getElementById("viewModalBack").classList.remove("open"); });
+document.getElementById("viewModalBack").addEventListener("click", function(e){ if(e.target === this) this.classList.remove("open"); });
+function openConfirm(title, sub, cb){
+  document.getElementById("cfTitle").textContent = title;
+  document.getElementById("cfSub").textContent = sub || "";
+  document.getElementById("cfYes").textContent = t("yesDel");
+  document.getElementById("cfNo").textContent = t("noKeep");
+  if(title === tx("resetQ")) document.getElementById("cfYes").textContent = tx("resetBtn");
+  confirmCb = cb;
+  document.getElementById("confirmBack").classList.add("open");
+}
+document.getElementById("cfYes").addEventListener("click", function(){
+  document.getElementById("confirmBack").classList.remove("open");
+  if(confirmCb){ var cb = confirmCb; confirmCb = null; cb(); }
+});
+document.getElementById("cfNo").addEventListener("click", function(){ document.getElementById("confirmBack").classList.remove("open"); confirmCb = null; });
+document.getElementById("confirmBack").addEventListener("click", function(e){ if(e.target === this){ this.classList.remove("open"); confirmCb = null; } });
+
+/* ---------- VOICE: SPEAK + MIC ---------- */
+var speaking = false;
+function buildSummaryText(){
+  var todayS = todayStr();
+  var doses = dosesForDate(todayS);
+  var done = 0, missed = 0;
+  doses.forEach(function(d){ var s = doseStatus(d); if(s === "done") done++; else if(s === "missed") missed++; });
+  var parts = [t("speakGreet")];
+  if(!doses.length) parts.push(t("speakNoDose"));
+  else parts.push(fill(t("speakDose"), { n:doses.length, d:done, p:doses.length - done }));
+  if(missed) parts.push(fill(t("speakMissed"), { m:missed }));
+  var ov = overdueVaxCount();
+  if(ov) parts.push(fill(t("speakVax"), { v:ov }));
+  var rf = refillAlerts();
+  if(rf.length) parts.push(fill(tx("speakStock"), { n:rf.length }));
+  var na = nextAppointment();
+  if(na) parts.push(fill(t("speakAppt"), { doc:na.doctor, date:fmtDate(na.date), time:fmtTime(na.time) }));
+  else parts.push(t("speakNoAppt"));
+  parts.push(t("speakEnd"));
+  return parts.join(" ");
+}
+document.getElementById("speakBtn").addEventListener("click", function(){
+  if(!("speechSynthesis" in window)){ toast(tx("camFail")); return; }
+  if(speaking){ window.speechSynthesis.cancel(); speaking = false; render(); return; }
+  var u = new SpeechSynthesisUtterance(buildSummaryText());
+  u.lang = state.lang === "hi" ? "hi-IN" : "en-IN";
+  u.onend = function(){ speaking = false; var b = document.getElementById("speakBtnTxt"); if(b) b.textContent = t("speak"); };
+  u.onerror = u.onend;
+  speaking = true;
+  document.getElementById("speakBtnTxt").textContent = t("stopSpeak");
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+});
+function bindMics(root){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var btns = root.querySelectorAll("[data-mic]");
+  for(var i = 0; i < btns.length; i++){
+    (function(btn){
+      if(!SR){ btn.style.display = "none"; return; }
+      btn.addEventListener("click", function(){
+        var target = document.getElementById(btn.getAttribute("data-mic"));
+        if(!target) return;
+        var rec = new SR();
+        rec.lang = state.lang === "hi" ? "hi-IN" : "en-IN";
+        rec.interimResults = false;
+        btn.classList.add("listening");
+        toast(t("listening"));
+        rec.onresult = function(e){ target.value = e.results[0][0].transcript; };
+        rec.onend = function(){ btn.classList.remove("listening"); };
+        rec.onerror = function(){ btn.classList.remove("listening"); };
+        try { rec.start(); } catch(e){ btn.classList.remove("listening"); }
+      });
+    })(btns[i]);
+  }
+}
+
+/* ---------- LANGUAGE + INIT ---------- */
+document.getElementById("langHi").addEventListener("click", function(){ if(state.lang !== "hi"){ state.lang = "hi"; save(); render(); } });
+document.getElementById("langEn").addEventListener("click", function(){ if(state.lang !== "en"){ state.lang = "en"; save(); render(); } });
+render();
+</script>
+</body>
+</html>

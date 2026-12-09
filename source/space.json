@@ -1,0 +1,9 @@
+{
+  "description": "A family health companion app for Indian families that tracks medicines with dose proof, refill and expiry alerts, emergency cards, BP/sugar/weight vitals, vaccinations, doctor appointments and a monthly family report for every age group, with voice-first Hindi interaction.",
+  "entry": "client/dist/index.html",
+  "managedCronJobs": [],
+  "name": "Family Health Companion",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "family-health-companion"
+}
