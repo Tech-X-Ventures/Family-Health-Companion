@@ -1,8 +1,5 @@
 # Family Health Companion — Run it on localhost
-[![Live Demo](https://img.shields.io/badge/Live_Demo-22c55e?style=flat-square&logo=githubpages&logoColor=white)](https://tech-x-ventures.github.io/Family-Health-Companion/)
-[![Version](https://img.shields.io/badge/Version-v1.0.0-blue?style=flat-square)](https://tech-x-ventures.github.io/Family-Health-Companion/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](https://opensource.org/licenses/MIT)
-[![No Login](https://img.shields.io/badge/No_Login-111111?style=flat-square)](https://tech-x-ventures.github.io/Family-Health-Companion/)
+**Live link** - https://tech-x-ventures.github.io/Family-Health-Companion/
 
 Tech-X-Ventures' second product, **Family Health Companion** — a family
 health and medicine companion for Indian families, usable by every age
