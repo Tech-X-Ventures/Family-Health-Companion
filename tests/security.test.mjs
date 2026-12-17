@@ -160,7 +160,10 @@ test('rendering never interpolates photo/fileData/ids unescaped', () => {
     assert.equal(app.includes(bad), false, `unescaped interpolation still present: ${bad}`);
   }
   assert.ok(app.includes('safeDataUrl(r.fileData, true)'), 'reports must go through safeDataUrl');
-  assert.ok(app.includes('sanitizeBackup(JSON.parse(rd.result))'), 'import must use the sanitizer');
+  // Round 3: plain import sanitizes the parsed file; encrypted import
+  // sanitizes the decrypted text — the H4 sanitizer runs on both paths.
+  assert.ok(app.includes('sanitizeBackup(parsed)'), 'plain import must use the sanitizer');
+  assert.ok(app.includes('sanitizeBackup(JSON.parse(plainText))'), 'decrypted import must use the sanitizer');
   assert.ok(app.includes('accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"'),
     'report file picker must use the raster/PDF allowlist');
 });
@@ -168,8 +171,8 @@ test('rendering never interpolates photo/fileData/ids unescaped', () => {
 test('M3: CSP and referrer meta are present', () => {
   assert.ok(app.includes('http-equiv="Content-Security-Policy"'));
   for (const directive of ["object-src 'none'", "base-uri 'self'", 'img-src', 'data:',
-    'connect-src', "script-src 'unsafe-inline'", 'https://fonts.gstatic.com',
-    'https://fonts.googleapis.com', 'frame-src data:']) {
+    'connect-src', "script-src 'unsafe-inline'", "font-src 'self'",
+    'frame-src data:']) {
     assert.ok(app.includes(directive), `CSP is missing ${directive}`);
   }
   assert.ok(app.includes('<meta name="referrer" content="no-referrer" />'));
@@ -214,7 +217,10 @@ test('M5: Dependabot, SECURITY.md and .gitignore are in place', () => {
   assert.ok(existsSync(join(root, '.github', 'dependabot.yml')));
   const dependabot = read('.github', 'dependabot.yml');
   assert.ok(dependabot.includes('package-ecosystem: "npm"'));
-  assert.ok(dependabot.includes('directory: "/source"'));
+  // Round 3: /source is excluded on purpose — its @hatch/space-sdk
+  // file:/opt/... dependency cannot resolve on Dependabot runners.
+  assert.ok(!dependabot.includes('directory: "/source"'));
+  assert.ok(dependabot.includes('@hatch/space-sdk'));
   assert.ok(dependabot.includes('package-ecosystem: "github-actions"'));
   const security = read('SECURITY.md');
   assert.ok(security.includes('TechXventures@outlook.com'));
