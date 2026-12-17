@@ -6268,6 +6268,31 @@ var reports = sqliteTable("reports", {
 // src/actions.ts
 var dateStr = string2().regex(/^\d{4}-\d{2}-\d{2}$/, "date must be YYYY-MM-DD");
 var timeStr = string2().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "time must be HH:MM");
+
+// Security (M1): uploaded files are served back inline from /blobs/, so
+// only raster images (never SVG — it can carry script) and PDFs are
+// accepted, capped at 10 MB decoded. The declared type must also match the
+// file's magic bytes, so HTML/JS cannot be smuggled in under an image type.
+// (Hand-patched to match source/server/src/actions.ts; rebuild the bundle
+// from source when the build tooling is available.)
+var MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+var MAX_BASE64_CHARS = Math.ceil(MAX_UPLOAD_BYTES / 3) * 4;
+var PHOTO_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+var REPORT_MIME_TYPES = [...PHOTO_MIME_TYPES, "application/pdf"];
+var uploadDataBase64 = string2().min(1).max(MAX_BASE64_CHARS, "File is too large (over 10 MB)");
+function decodeUpload(dataBase64, mimeType) {
+  const bytes = Buffer.from(dataBase64, "base64");
+  if (bytes.length === 0)
+    throw new Error("File is empty or not valid base64");
+  if (bytes.length > MAX_UPLOAD_BYTES) {
+    throw new Error("File is too large (over 10 MB)");
+  }
+  const head = bytes.subarray(0, 12);
+  const matches = mimeType === "image/jpeg" && head[0] === 255 && head[1] === 216 && head[2] === 255 || mimeType === "image/png" && head[0] === 137 && head[1] === 80 && head[2] === 78 && head[3] === 71 || mimeType === "image/gif" && head.toString("ascii", 0, 4) === "GIF8" || mimeType === "image/webp" && head.toString("ascii", 0, 4) === "RIFF" && head.toString("ascii", 8, 12) === "WEBP" || mimeType === "application/pdf" && head.toString("ascii", 0, 4) === "%PDF";
+  if (!matches)
+    throw new Error("File content does not match its type");
+  return bytes;
+}
 var memberOut = object({
   id: number2(),
   name: string2(),
@@ -6701,8 +6726,8 @@ var Actions = {
       status: _enum(["taken", "missed"]),
       markedBy: string2().trim().max(80).default(""),
       photo: object({
-        dataBase64: string2().min(1),
-        mimeType: string2().min(1),
+        dataBase64: uploadDataBase64,
+        mimeType: _enum(PHOTO_MIME_TYPES),
         capturedAt: string2().nullable().default(null)
       }).nullable().default(null)
     }),
@@ -6716,10 +6741,7 @@ var Actions = {
       let photoMime = null;
       let photoCapturedAt = null;
       if (args.photo) {
-        if (!args.photo.mimeType.startsWith("image/")) {
-          throw new Error("Photo must be an image");
-        }
-        const bytes = Buffer.from(args.photo.dataBase64, "base64");
+        const bytes = decodeUpload(args.photo.dataBase64, args.photo.mimeType);
         photoBlobKey = `dose-proof/${args.medicineId}/${args.doseDate}T${args.doseTime.replace(":", "")}-${Date.now()}`;
         await ctx.blobs.put(photoBlobKey, bytes, { contentType: args.photo.mimeType });
         photoMime = args.photo.mimeType;
@@ -6964,8 +6986,8 @@ var Actions = {
       kind: _enum(["lab", "prescription", "scan", "discharge", "other"]).default("lab"),
       notes: string2().trim().max(1000).default(""),
       file: object({
-        dataBase64: string2().min(1),
-        mimeType: string2().min(1),
+        dataBase64: uploadDataBase64,
+        mimeType: _enum(REPORT_MIME_TYPES),
         fileName: string2().trim().max(200).default("")
       }).nullable().default(null)
     }),
@@ -6976,10 +6998,7 @@ var Actions = {
         throw new Error("Member not found");
       let fileBlobKey = null;
       if (args.file) {
-        const allowed = args.file.mimeType === "application/pdf" || args.file.mimeType.startsWith("image/");
-        if (!allowed)
-          throw new Error("Only PDF or image files can be attached");
-        const bytes = Buffer.from(args.file.dataBase64, "base64");
+        const bytes = decodeUpload(args.file.dataBase64, args.file.mimeType);
         fileBlobKey = `reports/${args.memberId}/${Date.now()}`;
         await ctx.blobs.put(fileBlobKey, bytes, { contentType: args.file.mimeType });
       }
