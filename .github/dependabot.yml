@@ -1,0 +1,30 @@
+# Dependabot: keep dependencies and GitHub Actions up to date (security M5).
+version: 2
+updates:
+  # Localhost server dependencies (package.json at the repo root).
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+
+  # App source dependencies (React client + server actions).
+  - package-ecosystem: "npm"
+    directory: "/source"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+
+  # GitHub Actions used by any workflows in this repo.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"
