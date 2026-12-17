@@ -201,20 +201,93 @@ const ctx = {
 // ---------- HTTP server ----------
 const PUBLIC = join(ROOT, "public");
 
+// Security (M1, 17 Dec 2026): cap request bodies (a 10 MB upload is about
+// 13.4 MB of base64 JSON, so 15 MB leaves headroom), serve blobs sandboxed
+// so an uploaded file can never run script on this origin, and never leak
+// internal error messages to the client. Validation issue messages and the
+// known user-facing action errors below are safe to show as they are.
+const MAX_BODY_BYTES = 15 * 1024 * 1024;
+const BLOB_CONTENT_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "application/pdf",
+]);
+const SAFE_ERROR_MESSAGES = new Set([
+  "Member not found",
+  "Medicine not found",
+  "File is empty or not valid base64",
+  "File is too large (over 10 MB)",
+  "File content does not match its type",
+]);
+function blobHeaders(type) {
+  return {
+    "content-type": type,
+    "content-disposition": "inline",
+    "x-content-type-options": "nosniff",
+    "content-security-policy": "sandbox",
+    "cache-control": "private, no-store",
+  };
+}
+function actionError(err) {
+  if (Array.isArray(err?.issues) && err.issues.length) {
+    return {
+      status: 400,
+      message: err.issues.map((i) => `${i.path?.join(".")}: ${i.message}`).join("; "),
+    };
+  }
+  if (SAFE_ERROR_MESSAGES.has(err?.message)) {
+    return { status: 400, message: err.message };
+  }
+  console.error(err);
+  return { status: 500, message: "Something went wrong. Please try again." };
+}
+
+// Read the request body as text, refusing anything over the cap instead of
+// buffering it all into memory. Returns null when the body is too large.
+async function readBodyText(req) {
+  const declared = Number(req.headers.get("content-length") || 0);
+  if (declared > MAX_BODY_BYTES) return null;
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BODY_BYTES) {
+      try {
+        await reader.cancel();
+      } catch {
+        // Already closed — nothing to cancel.
+      }
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 async function handleActions(req) {
   const contentType = String(req.headers.get("content-type") || "").toLowerCase();
   if (!contentType.startsWith("application/json")) {
     return Response.json({ error: "Expected application/json" }, { status: 415 });
   }
+  const text = await readBodyText(req);
+  if (text === null) {
+    return Response.json({ error: "Request body too large" }, { status: 413 });
+  }
   let body;
   try {
-    body = await req.json();
+    body = JSON.parse(text);
   } catch {
     return Response.json({ error: "Invalid JSON body" }, { status: 400 });
   }
   const def = Actions[body?.action];
   if (!def) {
-    return Response.json({ error: `Unknown action: ${body?.action}` }, { status: 404 });
+    return Response.json({ error: "Unknown action" }, { status: 404 });
   }
   try {
     const args = def.request.parse(body.args ?? {});
@@ -222,11 +295,8 @@ async function handleActions(req) {
     const data = def.response.parse(result);
     return Response.json({ data });
   } catch (err) {
-    const message =
-      err?.issues?.map?.((i) => `${i.path?.join(".")}: ${i.message}`).join("; ") ||
-      err?.message ||
-      String(err);
-    return Response.json({ error: message }, { status: 400 });
+    const { status, message } = actionError(err);
+    return Response.json({ error: message }, { status });
   }
 }
 
@@ -256,6 +326,7 @@ function localRequestError(req) {
 Bun.serve({
   port: PORT,
   hostname: "127.0.0.1",
+  maxRequestBodySize: MAX_BODY_BYTES,
   async fetch(req) {
     const localError = localRequestError(req);
     if (localError) return Response.json({ error: localError }, { status: 403 });
@@ -279,11 +350,13 @@ Bun.serve({
       let type = "application/octet-stream";
       try {
         const meta = JSON.parse(await Bun.file(filePath + ".meta").text());
-        if (meta.contentType) type = meta.contentType;
+        // Only ever serve the allowlisted upload types inline; anything
+        // stored by an older version (e.g. SVG) downloads as generic data.
+        if (BLOB_CONTENT_TYPES.has(meta.contentType)) type = meta.contentType;
       } catch {
         // No meta file — serve with a generic type.
       }
-      return new Response(file, { headers: { "content-type": type } });
+      return new Response(file, { headers: blobHeaders(type) });
     }
     const path = url.pathname === "/" ? "/index.html" : url.pathname;
     const file = Bun.file(join(PUBLIC, path));

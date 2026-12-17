@@ -239,11 +239,74 @@ function sendJson(res, status, obj) {
   res.end(body);
 }
 
+// Security (M1, 17 Dec 2026): cap request bodies (a 10 MB upload is about
+// 13.4 MB of base64 JSON, so 15 MB leaves headroom), serve blobs sandboxed
+// so an uploaded file can never run script on this origin, and never leak
+// internal error messages to the client. Validation issue messages and the
+// known user-facing action errors below are safe to show as they are.
+const MAX_BODY_BYTES = 15 * 1024 * 1024;
+const BLOB_CONTENT_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+  "application/pdf",
+]);
+const SAFE_ERROR_MESSAGES = new Set([
+  "Member not found",
+  "Medicine not found",
+  "File is empty or not valid base64",
+  "File is too large (over 10 MB)",
+  "File content does not match its type",
+]);
+function blobHeaders(type) {
+  return {
+    "content-type": type,
+    "content-disposition": "inline",
+    "x-content-type-options": "nosniff",
+    "content-security-policy": "sandbox",
+    "cache-control": "private, no-store",
+  };
+}
+function actionError(err) {
+  if (Array.isArray(err?.issues) && err.issues.length) {
+    return {
+      status: 400,
+      message: err.issues.map((i) => `${i.path?.join(".")}: ${i.message}`).join("; "),
+    };
+  }
+  if (SAFE_ERROR_MESSAGES.has(err?.message)) {
+    return { status: 400, message: err.message };
+  }
+  console.error(err);
+  return { status: 500, message: "Something went wrong. Please try again." };
+}
+
 function readBody(req) {
   return new Promise((resolve, reject) => {
     const chunks = [];
-    req.on("data", (c) => chunks.push(c));
-    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    let total = 0;
+    let tooLarge = false;
+    req.on("data", (c) => {
+      total += c.length;
+      if (total > MAX_BODY_BYTES) {
+        // Stop storing (memory stays bounded) but keep draining the socket
+        // so the 413 response can be sent cleanly.
+        tooLarge = true;
+        chunks.length = 0;
+        return;
+      }
+      chunks.push(c);
+    });
+    req.on("end", () => {
+      if (tooLarge) {
+        const err = new Error("Request body too large");
+        err.code = "BODY_TOO_LARGE";
+        reject(err);
+      } else {
+        resolve(Buffer.concat(chunks).toString("utf8"));
+      }
+    });
     req.on("error", reject);
   });
 }
@@ -253,25 +316,30 @@ async function handleActions(req, res) {
   if (!contentType.startsWith("application/json")) {
     return sendJson(res, 415, { error: "Expected application/json" });
   }
+  const declared = Number(req.headers["content-length"] || 0);
+  if (declared > MAX_BODY_BYTES) {
+    req.resume();
+    return sendJson(res, 413, { error: "Request body too large" });
+  }
   let body;
   try {
     body = JSON.parse(await readBody(req));
-  } catch {
+  } catch (err) {
+    if (err?.code === "BODY_TOO_LARGE") {
+      return sendJson(res, 413, { error: "Request body too large" });
+    }
     return sendJson(res, 400, { error: "Invalid JSON body" });
   }
   const def = Actions[body?.action];
-  if (!def) return sendJson(res, 404, { error: `Unknown action: ${body?.action}` });
+  if (!def) return sendJson(res, 404, { error: "Unknown action" });
   try {
     const args = def.request.parse(body.args ?? {});
     const result = await def.handler(ctx, args);
     const data = def.response.parse(result);
     return sendJson(res, 200, { data });
   } catch (err) {
-    const message =
-      err?.issues?.map?.((i) => `${i.path?.join(".")}: ${i.message}`).join("; ") ||
-      err?.message ||
-      String(err);
-    return sendJson(res, 400, { error: message });
+    const { status, message } = actionError(err);
+    return sendJson(res, status, { error: message });
   }
 }
 
@@ -321,11 +389,13 @@ const server = createServer(async (req, res) => {
         let type = "application/octet-stream";
         try {
           const meta = JSON.parse(await readFile(filePath + ".meta", "utf8"));
-          if (meta.contentType) type = meta.contentType;
+          // Only ever serve the allowlisted upload types inline; anything
+          // stored by an older version (e.g. SVG) downloads as generic data.
+          if (BLOB_CONTENT_TYPES.has(meta.contentType)) type = meta.contentType;
         } catch {
           // No meta file — serve with a generic type.
         }
-        res.writeHead(200, { "content-type": type });
+        res.writeHead(200, blobHeaders(type));
         return res.end(data);
       } catch {
         res.writeHead(404);
@@ -348,7 +418,8 @@ const server = createServer(async (req, res) => {
       return res.end("Not found");
     }
   } catch (err) {
-    return sendJson(res, 500, { error: err?.message || String(err) });
+    console.error(err);
+    return sendJson(res, 500, { error: "Something went wrong. Please try again." });
   }
 });
 
