@@ -302,7 +302,7 @@ export function ReportsSection({ lang, state }: { lang: Lang; state: State }) {
                 <input
                   ref={fileRef}
                   type="file"
-                  accept="application/pdf,image/*"
+                  accept="application/pdf,image/jpeg,image/png,image/webp,image/gif"
                   className="hidden"
                   aria-label={t(lang, "attachFile")}
                   onChange={async (e) => {
