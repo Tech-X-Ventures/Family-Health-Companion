@@ -10,6 +10,40 @@ import * as schema from "./schema";
 const dateStr = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "date must be YYYY-MM-DD");
 const timeStr = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "time must be HH:MM");
 
+// Security (M1): uploaded files are served back inline from /blobs/, so
+// only raster images (never SVG — it can carry script) and PDFs are
+// accepted, capped at 10 MB decoded. The declared type must also match the
+// file's magic bytes, so HTML/JS cannot be smuggled in under an image type.
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const MAX_BASE64_CHARS = Math.ceil(MAX_UPLOAD_BYTES / 3) * 4;
+const PHOTO_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"] as const;
+const REPORT_MIME_TYPES = [...PHOTO_MIME_TYPES, "application/pdf"] as const;
+const uploadDataBase64 = z
+  .string()
+  .min(1)
+  .max(MAX_BASE64_CHARS, "File is too large (over 10 MB)");
+
+function decodeUpload(dataBase64: string, mimeType: string): Buffer {
+  const bytes = Buffer.from(dataBase64, "base64");
+  if (bytes.length === 0) throw new Error("File is empty or not valid base64");
+  if (bytes.length > MAX_UPLOAD_BYTES) {
+    throw new Error("File is too large (over 10 MB)");
+  }
+  const head = bytes.subarray(0, 12);
+  const matches =
+    (mimeType === "image/jpeg" &&
+      head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) ||
+    (mimeType === "image/png" &&
+      head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47) ||
+    (mimeType === "image/gif" && head.toString("ascii", 0, 4) === "GIF8") ||
+    (mimeType === "image/webp" &&
+      head.toString("ascii", 0, 4) === "RIFF" &&
+      head.toString("ascii", 8, 12) === "WEBP") ||
+    (mimeType === "application/pdf" && head.toString("ascii", 0, 4) === "%PDF");
+  if (!matches) throw new Error("File content does not match its type");
+  return bytes;
+}
+
 const memberOut = z.object({
   id: z.number(),
   name: z.string(),
@@ -491,8 +525,8 @@ export const Actions = {
       markedBy: z.string().trim().max(80).default(""),
       photo: z
         .object({
-          dataBase64: z.string().min(1),
-          mimeType: z.string().min(1),
+          dataBase64: uploadDataBase64,
+          mimeType: z.enum(PHOTO_MIME_TYPES),
           // ISO instant the photo was captured live with the camera on the
           // phone (the file's own timestamp); null only for very old clients.
           capturedAt: z.string().nullable().default(null),
@@ -512,10 +546,7 @@ export const Actions = {
       let photoMime: string | null = null;
       let photoCapturedAt: Date | null = null;
       if (args.photo) {
-        if (!args.photo.mimeType.startsWith("image/")) {
-          throw new Error("Photo must be an image");
-        }
-        const bytes = Buffer.from(args.photo.dataBase64, "base64");
+        const bytes = decodeUpload(args.photo.dataBase64, args.photo.mimeType);
         photoBlobKey = `dose-proof/${args.medicineId}/${args.doseDate}T${args.doseTime.replace(":", "")}-${Date.now()}`;
         await ctx.blobs.put(photoBlobKey, bytes, { contentType: args.photo.mimeType });
         photoMime = args.photo.mimeType;
@@ -838,8 +869,8 @@ export const Actions = {
       notes: z.string().trim().max(1000).default(""),
       file: z
         .object({
-          dataBase64: z.string().min(1),
-          mimeType: z.string().min(1),
+          dataBase64: uploadDataBase64,
+          mimeType: z.enum(REPORT_MIME_TYPES),
           fileName: z.string().trim().max(200).default(""),
         })
         .nullable()
@@ -851,10 +882,7 @@ export const Actions = {
       if (!(await memberRow(db, args.memberId))) throw new Error("Member not found");
       let fileBlobKey: string | null = null;
       if (args.file) {
-        const allowed =
-          args.file.mimeType === "application/pdf" || args.file.mimeType.startsWith("image/");
-        if (!allowed) throw new Error("Only PDF or image files can be attached");
-        const bytes = Buffer.from(args.file.dataBase64, "base64");
+        const bytes = decodeUpload(args.file.dataBase64, args.file.mimeType);
         fileBlobKey = `reports/${args.memberId}/${Date.now()}`;
         await ctx.blobs.put(fileBlobKey, bytes, { contentType: args.file.mimeType });
       }
