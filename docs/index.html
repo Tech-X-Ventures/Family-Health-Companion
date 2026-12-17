@@ -2,6 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <!-- Security (M3): this is a single-file app with inline script/style and
+         inline event handlers, so script-src/style-src must allow
+         'unsafe-inline'; the CSP still blocks injected external scripts,
+         objects/plugins, base-tag hijacking and data exfiltration to other
+         origins. frame-src data: is only for viewing report PDFs in-app. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: data:; frame-src data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#07503a">
     <meta name="color-scheme" content="light dark" />
@@ -437,6 +444,7 @@ var STR = {
     fFile:"फोटो या PDF चुनें", view:"देखें", download:"डाउनलोड",
     noReports:"अभी कोई रिपोर्ट नहीं है।",
     fileTooBig:"फाइल बहुत बड़ी है (3.5 MB से ज़्यादा)। छोटी फोटो/PDF चुनें।",
+    fileBadType:"Only JPG, PNG, WebP or GIF photos and PDF files can be added.",
     famTitle:"मेरा परिवार",
     famSub:"परिवार के सभी सदस्य — बच्चे से लेकर बुज़ुर्ग तक।",
     addMember:"नया सदस्य जोड़ें",
@@ -453,6 +461,7 @@ var STR = {
     yesDel:"हाँ, हटाएँ", noKeep:"नहीं, रहने दें",
     backupTitle:"डेटा बैकअप",
     backupSub:"आपका सारा डेटा सिर्फ इसी फोन/ब्राउज़र में रहता है। फोन बदलने या ब्राउज़र साफ़ होने से पहले बैकअप ज़रूर लें।",
+    backupWarn:"Warning: this backup file is not encrypted. It contains your family's health data and photos in plain text. Anyone who gets this file can read everything in it. Keep it private and do not share it.",
     exportBtn:"बैकअप डाउनलोड करें (JSON)", importBtn:"बैकअप से वापस लाएँ",
     exportOk:"बैकअप फाइल डाउनलोड हो गई।",
     importOk:"बैकअप वापस आ गया।", importBad:"यह फाइल सही बैकअप नहीं लगती।",
@@ -538,6 +547,7 @@ var STR = {
     fFile:"Choose a photo or PDF", view:"View", download:"Download",
     noReports:"No reports yet.",
     fileTooBig:"File is too large (over 3.5 MB). Please choose a smaller photo/PDF.",
+    fileBadType:"Only JPG, PNG, WebP or GIF photos and PDF files can be added.",
     famTitle:"My family",
     famSub:"Everyone in the family — from children to elders.",
     addMember:"Add a member",
@@ -554,6 +564,7 @@ var STR = {
     yesDel:"Yes, remove", noKeep:"No, keep it",
     backupTitle:"Data backup",
     backupSub:"All your data stays only in this phone/browser. Take a backup before changing phones or clearing the browser.",
+    backupWarn:"Warning: this backup file is not encrypted. It contains your family's health data and photos in plain text. Anyone who gets this file can read everything in it. Keep it private and do not share it.",
     exportBtn:"Download backup (JSON)", importBtn:"Restore from backup",
     exportOk:"Backup file downloaded.",
     importOk:"Backup restored.", importBad:"That file does not look like a valid backup.",
@@ -632,7 +643,7 @@ function defaultState(){
 function loadState(){
   try{
     var raw = localStorage.getItem(LS_KEY);
-    if(raw){ var s = JSON.parse(raw); if(s && Array.isArray(s.members)) { var d = defaultState(); for(var k in d){ if(s[k]===undefined) s[k]=d[k]; } return s; } }
+    if(raw){ var clean = sanitizeBackup(JSON.parse(raw)); if(clean) return clean; }
   }catch(e){}
   return defaultState();
 }
@@ -643,6 +654,139 @@ function save(){
 function t(k){ return (STR[state.lang] && STR[state.lang][k]) || STR.en[k] || k; }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+/* ---------- backup / stored-data validation (security H4) ---------- */
+/* A backup file (and anything already in localStorage, which other apps on
+   this origin could have written) is untrusted input. sanitizeBackup()
+   rebuilds the state field by field: only known fields survive, with
+   checked types, lengths and enum values; record ids must match a safe
+   format or are regenerated (references are remapped to match); photos and
+   report files must be raster-image / PDF data URLs — never SVG (it can
+   carry script), javascript: or any other scheme. Returns null when the
+   input does not look like a backup at all. Legit backups exported by this
+   app pass through unchanged in content. */
+var SAFE_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+var MAX_DATA_URL_CHARS = 14 * 1024 * 1024; /* about a 10 MB file as base64 */
+function safeDataUrl(value, allowPdf){
+  if(typeof value !== "string" || value.length > MAX_DATA_URL_CHARS) return null;
+  var m = /^data:(image\/(?:jpeg|png|webp|gif)|application\/pdf);base64,([A-Za-z0-9+/]+={0,2})$/.exec(value);
+  if(!m) return null;
+  if(m[1] === "application/pdf" && !allowPdf) return null;
+  return value;
+}
+function bkObj(v){ return (v && typeof v === "object" && !Array.isArray(v)) ? v : null; }
+function bkStr(v, max){ return typeof v === "string" ? v.slice(0, max) : ""; }
+function bkDate(v){ return (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) ? v : ""; }
+function bkTime(v){ return (typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)) ? v : ""; }
+function bkIso(v){ return (typeof v === "string" && v.length <= 40 && !isNaN(Date.parse(v))) ? v : null; }
+function bkNum(v){ return (typeof v === "number" && isFinite(v)) ? v : null; }
+function bkEnum(v, allowed, fallback){ return allowed.indexOf(v) >= 0 ? v : fallback; }
+/* Keep ids that are already safe and unique; regenerate the rest. Returns
+   the id for each record plus an old-id -> new-id map for references. */
+function bkIds(list){
+  var ids = [], map = {}, used = {};
+  list.forEach(function(rec){
+    var old = rec.id;
+    var id = (typeof old === "string" && SAFE_ID_RE.test(old) && !used[old]) ? old : uid();
+    while(used[id]) id = uid();
+    used[id] = 1;
+    ids.push(id);
+    if(typeof old === "string" && !(old in map)) map[old] = id;
+  });
+  return { ids:ids, map:map };
+}
+function bkRef(map, v){
+  if(typeof v === "string" && map[v]) return map[v];
+  if(typeof v === "string" && SAFE_ID_RE.test(v)) return v; /* orphan reference, harmless */
+  return "";
+}
+function sanitizeBackup(s){
+  if(!bkObj(s) || !Array.isArray(s.members)) return null;
+  var caps = { members:1000, medicines:5000, doseLog:50000, appointments:10000, reports:5000, vitals:50000 };
+  var cols = ["medicines", "doseLog", "appointments", "reports", "vitals"];
+  for(var i = 0; i < cols.length; i++){
+    if(s[cols[i]] !== undefined && !Array.isArray(s[cols[i]])) return null;
+  }
+  if(s.vaccines !== undefined && !bkObj(s.vaccines)) return null;
+  var raw = { members:s.members };
+  cols.forEach(function(c){ raw[c] = s[c] || []; });
+  for(var k in caps){ if(raw[k].length > caps[k]) return null; }
+  var lists = {};
+  for(var c in raw){ lists[c] = raw[c].filter(function(r){ return bkObj(r); }); }
+  var memberIds = bkIds(lists.members);
+  var medIds = bkIds(lists.medicines);
+  var doseIds = bkIds(lists.doseLog);
+  var apptIds = bkIds(lists.appointments);
+  var reportIds = bkIds(lists.reports);
+  var vitalIds = bkIds(lists.vitals);
+  var out = defaultState();
+  out.lang = s.lang === "hi" ? "hi" : "en";
+  out.members = lists.members.map(function(m, i){
+    return { id:memberIds.ids[i], name:bkStr(m.name, 200),
+      relation:bkEnum(m.relation, REL_KEYS, "relOther"), dob:bkDate(m.dob),
+      gender:bkEnum(m.gender, ["male", "female", "other"], "other"),
+      phone:bkStr(m.phone, 40),
+      bloodGroup:bkEnum(m.bloodGroup, ["", "A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"], ""),
+      allergies:bkStr(m.allergies, 1000), emergencyName:bkStr(m.emergencyName, 200),
+      emergencyPhone:bkStr(m.emergencyPhone, 40), doctorName:bkStr(m.doctorName, 200),
+      doctorPhone:bkStr(m.doctorPhone, 40) };
+  });
+  out.medicines = lists.medicines.map(function(m, i){
+    var times = Array.isArray(m.times) ? m.times.map(bkTime).filter(Boolean).slice(0, 24) : [];
+    var stock = bkNum(m.stock);
+    return { id:medIds.ids[i], memberId:bkRef(memberIds.map, m.memberId),
+      name:bkStr(m.name, 300), dose:bkStr(m.dose, 200),
+      times:times.length ? times : ["08:00"],
+      start:bkDate(m.start) || todayStr(), end:bkDate(m.end),
+      freq:bkEnum(m.freq, ["daily", "alt"], "daily"), notes:bkStr(m.notes, 1000),
+      stock:stock == null ? null : Math.max(0, Math.floor(stock)) };
+  });
+  out.doseLog = lists.doseLog.map(function(e, i){
+    return { id:doseIds.ids[i], medId:bkRef(medIds.map, e.medId),
+      memberId:bkRef(memberIds.map, e.memberId), date:bkDate(e.date), time:bkTime(e.time),
+      confirmedAt:bkIso(e.confirmedAt) || "", byId:bkRef(memberIds.map, e.byId),
+      byName:bkStr(e.byName, 200), photo:safeDataUrl(e.photo, false),
+      capturedAt:bkIso(e.capturedAt),
+      verifyStatus:bkEnum(e.verifyStatus, ["pending", "verified", "notclear"], null),
+      verifiedBy:bkStr(e.verifiedBy, 200) };
+  });
+  out.appointments = lists.appointments.map(function(a, i){
+    return { id:apptIds.ids[i], memberId:bkRef(memberIds.map, a.memberId),
+      doctor:bkStr(a.doctor, 300), place:bkStr(a.place, 300), date:bkDate(a.date),
+      time:bkTime(a.time), reason:bkStr(a.reason, 1000), done:a.done === true };
+  });
+  out.reports = lists.reports.map(function(r, i){
+    var fileData = safeDataUrl(r.fileData, true);
+    return { id:reportIds.ids[i], memberId:bkRef(memberIds.map, r.memberId),
+      title:bkStr(r.title, 300), kind:bkEnum(r.kind, ["report", "prescription"], "report"),
+      expiry:bkDate(r.expiry), date:bkDate(r.date), fileData:fileData,
+      fileType:fileData ? fileData.slice(5, fileData.indexOf(";")) : "",
+      fileName:bkStr(r.fileName, 200) };
+  });
+  out.vitals = lists.vitals.map(function(v, i){
+    var type = bkEnum(v.type, ["bp", "sugar", "weight"], null);
+    if(!type) return null;
+    return { id:vitalIds.ids[i], memberId:bkRef(memberIds.map, v.memberId), type:type,
+      date:bkDate(v.date), at:bkIso(v.at) || "", sys:bkNum(v.sys), dia:bkNum(v.dia),
+      value:bkNum(v.value), ctx:bkEnum(v.ctx, ["fasting", "post", "random"], "random") };
+  }).filter(Boolean);
+  out.vaccines = {};
+  if(bkObj(s.vaccines)){
+    var vaxKeys = UIP.map(function(v){ return v.key; });
+    Object.keys(s.vaccines).forEach(function(memberKey){
+      var memberId = memberIds.map[memberKey];
+      var rec = bkObj(s.vaccines[memberKey]);
+      if(!memberId || !rec) return;
+      var clean = {};
+      Object.keys(rec).forEach(function(key){
+        var d = bkDate(rec[key]);
+        if(vaxKeys.indexOf(key) >= 0 && d) clean[key] = d;
+      });
+      out.vaccines[memberId] = clean;
+    });
+  }
+  return out;
+}
+
 
 /* ---------- dates ---------- */
 function pad(n){ return (n<10?"0":"")+n; }
@@ -853,6 +997,7 @@ var X = {
     photoOptional:"Photo proof (optional, live camera only)", undoDose:"Undo", settingsTitle:"Backup & Reset", resetTitle:"Reset all data", resetSub:"Deletes every member, medicine, proof, vaccine, report, vital and appointment stored in this browser. This cannot be undone. Take a backup first if you may need it.", resetBtn:"Reset all data", resetQ:"Reset everything?", resetSubQ:"All family health data in this browser will be permanently deleted.", resetDone:"All data has been cleared.",
     kind:"Type", kindReport:"Report", kindRx:"Prescription photo", fExpiry:"Medicine expiry date (on the strip)", expExpired:"Expired", expSoon:"Expiring soon", expAlert:"{med} for {who} expires on {date}", rxAlert:"A prescription saved on {date} has medicines expiring {edate}",
     selectMember:"Choose a member", allMembers:"All members", memberLbl:"Member", settingsBtn:"Settings",
+    fileMissing:"This file is not available. It may have been removed because it was not a supported photo or PDF.",
     speakStock:"{n} medicines are running low and need a refill.", monthNames:"" },
   hi:{ phone:"फ़ोन नंबर (चाहें तो)", call:"कॉल करें", callRemind:"कॉल करके याद दिलाएँ", blood:"ब्लड ग्रुप", allergies:"एलर्जी", allergiesPh:"जैसे — पेनिसिलिन, धूल — या कोई नहीं", emContact:"आपातकालीन संपर्क का नाम", emPhone:"आपातकालीन संपर्क का फ़ोन", doctorName:"पारिवारिक डॉक्टर का नाम", doctorPhone:"डॉक्टर का फ़ोन", emergencyCard:"आपातकालीन कार्ड", notSet:"नहीं जोड़ा",
     stock:"बची हुई गोलियाँ/स्ट्रिप (स्टॉक)", stockLeft:"{n} बचीं", refillSoon:"{who} के लिए {med} की सिर्फ़ ~{d} दिन की दवा बची है — कृपया और लाएँ", refillTitle:"दवा ख़त्म होने की चेतावनी",
@@ -866,15 +1011,16 @@ var X = {
     photoOptional:"फ़ोटो सबूत (चाहें तो, सिर्फ़ लाइव कैमरा)", undoDose:"वापस लें", settingsTitle:"बैकअप और रीसेट", resetTitle:"सारा डेटा मिटाएँ", resetSub:"इस ब्राउज़र में रखा हर सदस्य, दवा, सबूत, टीका, रिपोर्ट, जाँच और अपॉइंटमेंट मिट जाएगा। यह वापस नहीं होगा। ज़रूरत हो तो पहले बैकअप लें।", resetBtn:"सारा डेटा रीसेट करें", resetQ:"सब कुछ रीसेट करें?", resetSubQ:"इस ब्राउज़र का सारा परिवार स्वास्थ्य डेटा हमेशा के लिए मिट जाएगा।", resetDone:"सारा डेटा साफ़ हो गया।",
     kind:"प्रकार", kindReport:"रिपोर्ट", kindRx:"पर्ची की फ़ोटो", fExpiry:"दवा की एक्सपायरी तारीख (स्ट्रिप पर)", expExpired:"एक्सपायर हो गई", expSoon:"जल्दी एक्सपायर होगी", expAlert:"{who} की {med} {date} को एक्सपायर होगी", rxAlert:"{date} को रखी पर्ची की दवाएँ {edate} को एक्सपायर होंगी",
     selectMember:"सदस्य चुनें", allMembers:"सभी सदस्य", memberLbl:"सदस्य", settingsBtn:"सेटिंग्स",
+    fileMissing:"This file is not available. It may have been removed because it was not a supported photo or PDF.",
     speakStock:"{n} दवाओं का स्टॉक कम है, और लाना होगा।", monthNames:"" }
 };
 function tx(k){ return (X[state.lang] && X[state.lang][k]) || X.en[k] || k; }
 function fill(s, o){ return String(s).replace(/\{(\w+)\}/g, function(m, k){ return o[k] != null ? o[k] : m; }); }
 function phoneIcon(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'; }
 function callBtn(phone, label, cls){ if(!phone) return ""; return '<a class="call-btn '+(cls||"")+'" href="tel:'+esc(String(phone).replace(/[^+\d]/g,""))+'">'+phoneIcon()+esc(label||tx("call"))+'</a>'; }
-function memberOptions(sel){ var h=""; state.members.forEach(function(m){ h += '<option value="'+m.id+'"'+(m.id===sel?" selected":"")+'>'+esc(m.name)+'</option>'; }); return h; }
-function relOptions(sel){ var h=""; REL_KEYS.forEach(function(k){ h += '<option value="'+k+'"'+(k===sel?" selected":"")+'>'+esc(t(k))+'</option>'; }); return h; }
-function micBtn(targetId){ return '<button type="button" class="mic-btn" data-mic="'+targetId+'" aria-label="Voice input">'+ICONS.mic+'</button>'; }
+function memberOptions(sel){ var h=""; state.members.forEach(function(m){ h += '<option value="'+esc(m.id)+'"'+(m.id===sel?" selected":"")+'>'+esc(m.name)+'</option>'; }); return h; }
+function relOptions(sel){ var h=""; REL_KEYS.forEach(function(k){ h += '<option value="'+esc(k)+'"'+(k===sel?" selected":"")+'>'+esc(t(k))+'</option>'; }); return h; }
+function micBtn(targetId){ return '<button type="button" class="mic-btn" data-mic="'+esc(targetId)+'" aria-label="Voice input">'+ICONS.mic+'</button>'; }
 
 var TABS = [
   {id:"home", icon:"home", lbl:function(){ return t("navHome"); }},
@@ -900,7 +1046,7 @@ function render(){
   var tabsHtml = "";
   TABS.forEach(function(tb){
     var b = tb.badge ? tb.badge() : 0;
-    tabsHtml += '<button type="button" class="tab'+(view===tb.id?" active":"")+'" onclick="go(\''+tb.id+'\')">'+ICONS[tb.icon]+'<span>'+esc(tb.lbl())+'</span>'+(b?'<span class="bdg">'+b+'</span>':"")+'</button>';
+    tabsHtml += '<button type="button" class="tab'+(view===tb.id?" active":"")+'" onclick="go(\''+esc(tb.id)+'\')">'+ICONS[tb.icon]+'<span>'+esc(tb.lbl())+'</span>'+(b?'<span class="bdg">'+b+'</span>':"")+'</button>';
   });
   document.getElementById("tabsIn").innerHTML = tabsHtml;
   var main = document.getElementById("main");
@@ -944,30 +1090,31 @@ function expiryAlerts(){
 /* ---------- HOME ---------- */
 function doseCardHtml(d){
   var m = memberById(d.med.memberId);
+  var photo = d.entry ? safeDataUrl(d.entry.photo, false) : null;
   var st = doseStatus(d);
   var h = '<div class="card dose-card"><div class="dose-time"><div class="t">'+esc(fmtTime(d.time))+'</div><div class="d">'+esc(t("scheduled"))+'</div></div><div class="dose-main">';
   h += '<div class="med-name">'+esc(d.med.name)+'</div>';
   h += '<div class="meta">'+esc(m ? m.name : "")+(d.med.dose ? " · "+esc(d.med.dose) : "")+(d.med.notes ? " · "+esc(d.med.notes) : "")+'</div>';
   if(st === "done" && d.entry){
     h += '<div class="proof-line">';
-    if(d.entry.photo) h += '<img src="'+d.entry.photo+'" alt="'+esc(t("photoAlt"))+'" onclick="viewPhoto(\''+d.entry.id+'\')" />';
+    if(photo) h += '<img src="'+esc(photo)+'" alt="'+esc(t("photoAlt"))+'" onclick="viewPhoto(\''+esc(d.entry.id)+'\')" />';
     h += '<span><b>'+esc(t("confirmedAt"))+':</b> '+esc(fmtDateTime(d.entry.confirmedAt))+'<br/><b>'+esc(t("confirmedBy"))+':</b> '+esc(d.entry.byName||"")+'</span>';
-    if(d.entry.photo) h += verifyBadge(d.entry);
-    h += '<button type="button" class="btn ghost small" onclick="undoDose(\''+d.entry.id+'\')">'+esc(tx("undoDose"))+'</button>';
+    if(photo) h += verifyBadge(d.entry);
+    h += '<button type="button" class="btn ghost small" onclick="undoDose(\''+esc(d.entry.id)+'\')">'+esc(tx("undoDose"))+'</button>';
     h += '</div>';
   } else if(st === "missed"){
     h += '<div class="missed-line">'+esc(t("missed"))+'</div>';
-    h += '<div class="card-actions"><button type="button" class="btn" onclick="openDoseModal(\''+d.med.id+'\',\''+d.date+'\',\''+d.time+'\')">'+esc(t("confirmDose"))+'</button>';
+    h += '<div class="card-actions"><button type="button" class="btn" onclick="openDoseModal(\''+esc(d.med.id)+'\',\''+esc(d.date)+'\',\''+esc(d.time)+'\')">'+esc(t("confirmDose"))+'</button>';
     if(m && m.phone) h += callBtn(m.phone, tx("callRemind"), "remind");
     h += '</div>';
   } else {
-    h += '<div class="card-actions"><span class="badge up">'+esc(t("upcomingDose"))+'</span><button type="button" class="btn" onclick="openDoseModal(\''+d.med.id+'\',\''+d.date+'\',\''+d.time+'\')">'+esc(t("confirmDose"))+'</button></div>';
+    h += '<div class="card-actions"><span class="badge up">'+esc(t("upcomingDose"))+'</span><button type="button" class="btn" onclick="openDoseModal(\''+esc(d.med.id)+'\',\''+esc(d.date)+'\',\''+esc(d.time)+'\')">'+esc(t("confirmDose"))+'</button></div>';
   }
   h += '</div></div>';
   return h;
 }
 function verifyBadge(e){
-  if(!e.photo) return "";
+  if(!safeDataUrl(e.photo, false)) return "";
   var st = e.verifyStatus || "pending";
   var cls = st === "verified" ? "ok" : (st === "notclear" ? "over" : "due");
   var lbl = st === "verified" ? tx("vVerified") : (st === "notclear" ? tx("vNotClear") : tx("vPending"));
@@ -1062,10 +1209,10 @@ function viewMeds(){
     state.medicines.forEach(function(med){
       var m = memberById(med.memberId);
       var low = med.stock != null && med.stock !== "" && Math.floor(Number(med.stock)/(med.times.length||1)) <= 2;
-      h += '<div class="card row-card"><div class="grow"><div class="ttl">'+esc(med.name)+'</div><div class="sub">'+esc(m?m.name:"")+(med.dose?' · '+esc(med.dose):'')+' · '+med.times.map(fmtTime).join(", ")+' · '+(med.freq==="alt"?esc(t("freqAlt")):esc(t("freqDaily")))+'</div>';
+      h += '<div class="card row-card"><div class="grow"><div class="ttl">'+esc(med.name)+'</div><div class="sub">'+esc(m?m.name:"")+(med.dose?' · '+esc(med.dose):'')+' · '+esc(med.times.map(fmtTime).join(", "))+' · '+(med.freq==="alt"?esc(t("freqAlt")):esc(t("freqDaily")))+'</div>';
       h += '<div class="sub">'+esc(fmtDate(med.start))+(med.end?' → '+esc(fmtDate(med.end)):'')+(med.notes?' · '+esc(med.notes):'')+'</div>';
       if(med.stock != null && med.stock !== "") h += '<div style="margin-top:8px"><span class="stock-badge'+(low?" low":"")+'">'+esc(fill(tx("stockLeft"), {n:med.stock}))+(low?' · ~'+Math.floor(Number(med.stock)/(med.times.length||1))+'d':'')+'</span></div>';
-      h += '<div class="card-actions"><button type="button" class="btn danger-ghost small" onclick="askDeleteMed(\''+med.id+'\')">'+ICONS.trash+esc(t("del"))+'</button></div>';
+      h += '<div class="card-actions"><button type="button" class="btn danger-ghost small" onclick="askDeleteMed(\''+esc(med.id)+'\')">'+ICONS.trash+esc(t("del"))+'</button></div>';
       h += '</div></div>';
     });
     h += '</div>';
@@ -1084,14 +1231,15 @@ function viewMeds(){
       h += '<div class="card dose-card" style="margin-bottom:10px"><div class="dose-time"><div class="t">'+esc(fmtTime(e.time))+'</div><div class="d">'+esc(t("scheduled"))+'</div></div><div class="dose-main">';
       h += '<div class="med-name">'+esc(med?med.name:"—")+'</div><div class="meta">'+esc(m?m.name:"")+'</div>';
       h += '<div class="proof-line">';
-      if(e.photo) h += '<img src="'+e.photo+'" alt="'+esc(t("photoAlt"))+'" onclick="viewPhoto(\''+e.id+'\')" />';
+      var ePhoto = safeDataUrl(e.photo, false);
+      if(ePhoto) h += '<img src="'+esc(ePhoto)+'" alt="'+esc(t("photoAlt"))+'" onclick="viewPhoto(\''+esc(e.id)+'\')" />';
       h += '<span><b>'+esc(t("confirmedAt"))+':</b> '+esc(fmtDateTime(e.confirmedAt))+'<br/><b>'+esc(t("confirmedBy"))+':</b> '+esc(e.byName||"")+(e.photo && e.capturedAt ? '<br/><b>'+esc(tx("capturedAt"))+':</b> '+esc(fmtDateTime(e.capturedAt)) : '')+'</span>';
-      if(e.photo) h += verifyBadge(e);
+      if(ePhoto) h += verifyBadge(e);
       h += '</div>';
-      if(e.photo && (e.verifyStatus||"pending") === "pending"){
-        h += '<div class="verify-row"><select id="verBy-'+e.id+'">'+state.members.map(function(mm){ return '<option value="'+mm.id+'">'+esc(mm.name)+'</option>'; }).join("")+'</select>'
-          + '<button type="button" class="btn small" onclick="verifyDose(\''+e.id+'\',\'verified\')">'+esc(tx("verifyBtn"))+'</button>'
-          + '<button type="button" class="btn danger-ghost small" onclick="verifyDose(\''+e.id+'\',\'notclear\')">'+esc(tx("notClearBtn"))+'</button></div>';
+      if(ePhoto && (e.verifyStatus||"pending") === "pending"){
+        h += '<div class="verify-row"><select id="verBy-'+esc(e.id)+'">'+state.members.map(function(mm){ return '<option value="'+esc(mm.id)+'">'+esc(mm.name)+'</option>'; }).join("")+'</select>'
+          + '<button type="button" class="btn small" onclick="verifyDose(\''+esc(e.id)+'\',\'verified\')">'+esc(tx("verifyBtn"))+'</button>'
+          + '<button type="button" class="btn danger-ghost small" onclick="verifyDose(\''+esc(e.id)+'\',\'notclear\')">'+esc(tx("notClearBtn"))+'</button></div>';
       }
       h += '</div></div>';
     });
@@ -1139,9 +1287,10 @@ function verifyDose(entryId, status){
 }
 function viewPhoto(entryId){
   var e = null; state.doseLog.forEach(function(x){ if(x.id===entryId) e = x; });
-  if(!e || !e.photo) return;
+  var photo = e ? safeDataUrl(e.photo, false) : null;
+  if(!photo) return;
   var med = medById(e.medId);
-  openViewer(med ? med.name : t("photoAlt"), esc(t("confirmedAt"))+": "+esc(fmtDateTime(e.confirmedAt))+(e.capturedAt ? " · "+esc(tx("capturedAt"))+": "+esc(fmtDateTime(e.capturedAt)) : ""), '<img class="full" src="'+e.photo+'" alt="'+esc(t("photoAlt"))+'" />');
+  openViewer(med ? med.name : t("photoAlt"), esc(t("confirmedAt"))+": "+esc(fmtDateTime(e.confirmedAt))+(e.capturedAt ? " · "+esc(tx("capturedAt"))+": "+esc(fmtDateTime(e.capturedAt)) : ""), '<img class="full" src="'+esc(photo)+'" alt="'+esc(t("photoAlt"))+'" />');
 }
 
 /* ---------- DOSE MODAL + LIVE CAMERA ---------- */
@@ -1157,7 +1306,7 @@ function openDoseModal(medId, date, time){
   document.getElementById("dmByLbl").textContent = t("dmBy");
   var sel = document.getElementById("dmBy");
   var opts = '<option value="">'+esc(t("whoSelf"))+" — "+esc(m ? m.name : "")+'</option>';
-  state.members.forEach(function(mm){ if(mm.id !== med.memberId) opts += '<option value="'+mm.id+'">'+esc(mm.name)+'</option>'; });
+  state.members.forEach(function(mm){ if(mm.id !== med.memberId) opts += '<option value="'+esc(mm.id)+'">'+esc(mm.name)+'</option>'; });
   sel.innerHTML = opts;
   document.getElementById("dmPhotoLbl").textContent = tx("photoOptional");
   document.getElementById("dmCamStart").textContent = tx("camStart");
@@ -1310,7 +1459,7 @@ function viewVitals(){
     h += '<div class="grid" style="margin-top:12px">';
     list.slice(0, 20).forEach(function(v){
       var st = vitalStamp(v);
-      h += '<div class="card row-card"><div class="grow"><div class="ttl">'+esc(vitalText(v))+'</div><div class="sub">'+esc(fmtDate(v.date))+'</div></div>'+(st?'<span class="badge '+st.cls+'">'+esc(st.lbl)+'</span>':'')+'<button type="button" class="btn danger-ghost small" onclick="deleteVital(\''+v.id+'\')">'+ICONS.trash+'</button></div>';
+      h += '<div class="card row-card"><div class="grow"><div class="ttl">'+esc(vitalText(v))+'</div><div class="sub">'+esc(fmtDate(v.date))+'</div></div>'+(st?'<span class="badge '+st.cls+'">'+esc(st.lbl)+'</span>':'')+'<button type="button" class="btn danger-ghost small" onclick="deleteVital(\''+esc(v.id)+'\')">'+ICONS.trash+'</button></div>';
     });
     h += '</div>';
   }
@@ -1338,7 +1487,7 @@ function viewVax(){
   if(!kids.length){ h += '<div class="empty"><p>'+esc(t("noChild"))+'</p></div>'; return h; }
   if(!vaxMemberId || !memberById(vaxMemberId)) vaxMemberId = kids[0].id;
   var child = memberById(vaxMemberId);
-  h += '<div class="field" style="margin-bottom:14px"><label>'+esc(t("selectChild"))+'</label><select class="member-select" onchange="vaxMemberId=this.value;render()">'+kids.map(function(m){ return '<option value="'+m.id+'"'+(m.id===vaxMemberId?" selected":"")+'>'+esc(m.name)+' ('+esc(ageStr(m.dob))+')</option>'; }).join("")+'</select></div>';
+  h += '<div class="field" style="margin-bottom:14px"><label>'+esc(t("selectChild"))+'</label><select class="member-select" onchange="vaxMemberId=this.value;render()">'+kids.map(function(m){ return '<option value="'+esc(m.id)+'"'+(m.id===vaxMemberId?" selected":"")+'>'+esc(m.name)+' ('+esc(ageStr(m.dob))+')</option>'; }).join("")+'</select></div>';
   var allGiven = true;
   h += '<div class="card">';
   UIP.forEach(function(v){
@@ -1348,9 +1497,9 @@ function viewVax(){
     h += '<div class="vax-row"><div class="grow"><div style="font-weight:800">'+esc(state.lang === "hi" ? v.hi : v.en)+' '+badge+'</div>';
     h += '<div class="sub" style="color:var(--muted-solid);font-size:14px">'+esc(t("atAge"))+': '+esc(state.lang === "hi" ? v.ageLbl.hi : v.ageLbl.en)+' · '+esc(t("dueOn"))+': '+esc(fmtDate(s.due || dueDate(child.dob, v.due)))+'</div>';
     if(s.st === "given"){
-      h += '<div style="font-size:14.5px">'+esc(t("givenOn"))+': '+esc(fmtDate(s.given))+' <button type="button" class="btn ghost small" onclick="undoVax(\''+v.key+'\')">'+esc(t("undo"))+'</button></div>';
+      h += '<div style="font-size:14.5px">'+esc(t("givenOn"))+': '+esc(fmtDate(s.given))+' <button type="button" class="btn ghost small" onclick="undoVax(\''+esc(v.key)+'\')">'+esc(t("undo"))+'</button></div>';
     } else {
-      h += '<form class="mark-form" onsubmit="return markVax(event, \''+v.key+'\')"><input type="date" id="vaxDate-'+v.key+'" value="'+todayStr()+'" max="'+todayStr()+'" required /><button type="submit" class="btn small">'+esc(t("markBtn"))+'</button><span style="font-size:13.5px;color:var(--muted-solid)">'+esc(t("markGiven"))+'</span></form>';
+      h += '<form class="mark-form" onsubmit="return markVax(event, \''+esc(v.key)+'\')"><input type="date" id="vaxDate-'+esc(v.key)+'" value="'+todayStr()+'" max="'+todayStr()+'" required /><button type="submit" class="btn small">'+esc(t("markBtn"))+'</button><span style="font-size:13.5px;color:var(--muted-solid)">'+esc(t("markGiven"))+'</span></form>';
     }
     h += '</div></div>';
   });
@@ -1381,8 +1530,8 @@ function apptCardHtml(a){
   var h = '<div class="card row-card"><div class="grow"><div class="ttl">'+esc(a.doctor)+'</div><div class="sub">'+esc(m ? m.name : "")+' · '+esc(fmtDate(a.date))+' · '+esc(fmtTime(a.time))+(a.place ? ' · '+esc(a.place) : '')+(a.reason ? ' · '+esc(a.reason) : '')+'</div>';
   h += '<div class="card-actions">';
   if(a.done) h += '<span class="badge ok">'+esc(t("doneLbl"))+'</span>';
-  else h += '<button type="button" class="btn soft small" onclick="toggleApptDone(\''+a.id+'\')">'+esc(t("markDone"))+'</button>';
-  h += '<button type="button" class="btn danger-ghost small" onclick="askDeleteAppt(\''+a.id+'\')">'+ICONS.trash+esc(t("del"))+'</button>';
+  else h += '<button type="button" class="btn soft small" onclick="toggleApptDone(\''+esc(a.id)+'\')">'+esc(t("markDone"))+'</button>';
+  h += '<button type="button" class="btn danger-ghost small" onclick="askDeleteAppt(\''+esc(a.id)+'\')">'+ICONS.trash+esc(t("del"))+'</button>';
   h += '</div></div></div>';
   return h;
 }
@@ -1424,6 +1573,8 @@ function onReportFile(input){
   pendingReportFile = null;
   var f = input.files && input.files[0];
   if(!f) return;
+  /* Raster images and PDFs only — SVG can carry script (security M1/H4). */
+  if(["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"].indexOf(f.type) < 0){ toast(t("fileBadType")); input.value = ""; return; }
   if(f.size > 3.5 * 1024 * 1024){ toast(t("fileTooBig")); input.value = ""; return; }
   var rd = new FileReader();
   rd.onload = function(){ pendingReportFile = { data:rd.result, type:f.type, name:f.name }; };
@@ -1438,7 +1589,7 @@ function viewReports(){
     h += '<div class="field"><label>'+esc(tx("kind"))+'</label><select id="repKind"><option value="report">'+esc(tx("kindReport"))+'</option><option value="prescription">'+esc(tx("kindRx"))+'</option></select></div>';
     h += '<div class="field"><label>'+esc(tx("fExpiry"))+'</label><input id="repExpiry" type="date" /></div>';
     h += '<div class="field"><label>'+esc(t("fDate"))+'</label><input id="repDate" type="date" value="'+todayStr()+'" /></div>';
-    h += '<div class="field"><label>'+esc(t("fFile"))+'</label><input id="repFile" type="file" accept="image/*,application/pdf" onchange="onReportFile(this)" /></div>';
+    h += '<div class="field"><label>'+esc(t("fFile"))+'</label><input id="repFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" onchange="onReportFile(this)" /></div>';
     h += '</div><div class="form-actions"><button type="submit" class="btn">'+esc(t("save"))+'</button></div></form>';
   }
   if(!state.reports.length){ h += '<div class="empty"><p>'+esc(t("noReports"))+'</p></div>'; return h; }
@@ -1446,16 +1597,18 @@ function viewReports(){
   h += '<div class="grid">';
   state.reports.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; }).forEach(function(r){
     var m = memberById(r.memberId);
-    var isImg = r.fileType && r.fileType.indexOf("image") === 0;
+    var fileData = safeDataUrl(r.fileData, true);
+    var isImg = fileData && fileData.indexOf("data:image/") === 0;
     h += '<div class="card row-card">';
-    if(isImg) h += '<img class="thumb" src="'+r.fileData+'" alt="" />';
-    else h += '<div class="pdf-thumb">'+ICONS.file+'<span>PDF</span></div>';
+    if(isImg) h += '<img class="thumb" src="'+esc(fileData)+'" alt="" />';
+    else if(fileData) h += '<div class="pdf-thumb">'+ICONS.file+'<span>PDF</span></div>';
+    else h += '<div class="pdf-thumb">'+ICONS.file+'</div>';
     h += '<div class="grow"><div class="ttl">'+esc(r.title)+'</div><div class="sub">'+esc(m ? m.name : "")+' · '+esc(fmtDate(r.date))+' · '+(r.kind === "prescription" ? esc(tx("kindRx")) : esc(tx("kindReport")))+'</div>';
     if(r.kind === "prescription" && r.expiry){
       var eb = r.expiry < todayS ? '<span class="badge over">'+esc(tx("expExpired"))+'</span>' : r.expiry <= soon ? '<span class="badge due">'+esc(tx("expSoon"))+'</span>' : '<span class="badge up">'+esc(fmtDate(r.expiry))+'</span>';
       h += '<div style="margin-top:6px">'+eb+' <span style="font-size:13.5px">'+esc(tx("fExpiry"))+': '+esc(fmtDate(r.expiry))+'</span></div>';
     }
-    h += '<div class="card-actions"><button type="button" class="btn soft small" onclick="viewReport(\''+r.id+'\')">'+esc(t("view"))+'</button><a class="btn ghost small" href="'+r.fileData+'" download="'+esc(r.fileName || "report")+'">'+esc(t("download"))+'</a><button type="button" class="btn danger-ghost small" onclick="askDeleteReport(\''+r.id+'\')">'+ICONS.trash+esc(t("del"))+'</button></div>';
+    h += '<div class="card-actions"><button type="button" class="btn soft small" onclick="viewReport(\''+esc(r.id)+'\')">'+esc(t("view"))+'</button>'+(fileData ? '<a class="btn ghost small" href="'+esc(fileData)+'" download="'+esc(r.fileName || "report")+'">'+esc(t("download"))+'</a>' : '')+'<button type="button" class="btn danger-ghost small" onclick="askDeleteReport(\''+esc(r.id)+'\')">'+ICONS.trash+esc(t("del"))+'</button></div>';
     h += '</div></div>';
   });
   h += '</div>';
@@ -1476,9 +1629,12 @@ function viewReport(id){
   var r = null; state.reports.forEach(function(x){ if(x.id === id) r = x; });
   if(!r) return;
   var m = memberById(r.memberId);
-  var body = (r.fileType && r.fileType.indexOf("image") === 0)
-    ? '<img class="full" src="'+r.fileData+'" alt="'+esc(r.title)+'" />'
-    : '<iframe src="'+r.fileData+'" title="'+esc(r.title)+'"></iframe>';
+  var fileData = safeDataUrl(r.fileData, true);
+  var body = !fileData
+    ? '<p>'+esc(tx("fileMissing"))+'</p>'
+    : (fileData.indexOf("data:image/") === 0)
+      ? '<img class="full" src="'+esc(fileData)+'" alt="'+esc(r.title)+'" />'
+      : '<iframe src="'+esc(fileData)+'" title="'+esc(r.title)+'"></iframe>';
   openViewer(r.title, esc(m ? m.name : "") + " · " + esc(fmtDate(r.date)), body);
 }
 function askDeleteReport(id){ openConfirm(t("delRepQ"), "", function(){ state.reports = state.reports.filter(function(x){ return x.id !== id; }); save(); render(); toast(t("deleted")); }); }
@@ -1493,7 +1649,7 @@ function viewFamily(){
   h += '<div class="field"><label>'+esc(t("fDob"))+'</label><input id="fmDob" type="date" /></div>';
   h += '<div class="field"><label>'+esc(t("fGender"))+'</label><select id="fmGender"><option value="male">'+esc(t("gMale"))+'</option><option value="female">'+esc(t("gFemale"))+'</option><option value="other">'+esc(t("gOther"))+'</option></select></div>';
   h += '<div class="field"><label>'+esc(tx("phone"))+'</label><input id="fmPhone" type="tel" placeholder="+91…" /></div>';
-  h += '<div class="field"><label>'+esc(tx("blood"))+'</label><select id="fmBlood">'+bloods.map(function(b){ return '<option value="'+b+'">'+(b || "—")+'</option>'; }).join("")+'</select></div>';
+  h += '<div class="field"><label>'+esc(tx("blood"))+'</label><select id="fmBlood">'+bloods.map(function(b){ return '<option value="'+esc(b)+'">'+esc(b || "—")+'</option>'; }).join("")+'</select></div>';
   h += '<div class="field"><label>'+esc(tx("allergies"))+'</label><input id="fmAllergies" placeholder="'+esc(tx("allergiesPh"))+'" /></div>';
   h += '<div class="field"><label>'+esc(tx("emContact"))+'</label><input id="fmEmName" /></div>';
   h += '<div class="field"><label>'+esc(tx("emPhone"))+'</label><input id="fmEmPhone" type="tel" /></div>';
@@ -1514,7 +1670,7 @@ function viewFamily(){
     h += '<div class="em-row"><span class="k">'+esc(tx("emContact"))+'</span><span class="v">'+esc(m.emergencyName || tx("notSet"))+'</span>'+(m.emergencyPhone ? callBtn(m.emergencyPhone, tx("call")) : '')+'</div>';
     h += '<div class="em-row"><span class="k">'+esc(tx("doctorName"))+'</span><span class="v">'+esc(m.doctorName || tx("notSet"))+'</span>'+(m.doctorPhone ? callBtn(m.doctorPhone, tx("call")) : '')+'</div>';
     h += '</div>';
-    h += '<div class="card-actions"><button type="button" class="btn danger-ghost small" onclick="askDeleteMember(\''+m.id+'\')">'+ICONS.trash+esc(t("del"))+'</button></div>';
+    h += '<div class="card-actions"><button type="button" class="btn danger-ghost small" onclick="askDeleteMember(\''+esc(m.id)+'\')">'+ICONS.trash+esc(t("del"))+'</button></div>';
     h += '</div>';
   });
   h += '</div>';
@@ -1584,11 +1740,12 @@ function viewMore(){
   if(!ups.length) h += '<div class="empty"><p>'+esc(t("noAppts"))+'</p></div>';
   else { h += '<div class="grid">'; ups.forEach(function(a){ h += apptCardHtml(a); }); h += '</div>'; }
   h += '</section>';
-  h += '<section class="block"><h3>'+ICONS.download+esc(t("backupTitle"))+'</h3><div class="card"><p style="margin-top:0">'+esc(t("backupSub"))+'</p><div class="form-actions" style="margin-top:0"><button type="button" class="btn" onclick="exportBackup()">'+ICONS.download+esc(t("exportBtn"))+'</button><button type="button" class="btn ghost" onclick="document.getElementById(\'importFile\').click()">'+ICONS.upload+esc(t("importBtn"))+'</button></div></div></section>';
+  h += '<section class="block"><h3>'+ICONS.download+esc(t("backupTitle"))+'</h3><div class="card"><p style="margin-top:0">'+esc(t("backupSub"))+'</p><p class="note-box">'+esc(t("backupWarn"))+'</p><div class="form-actions" style="margin-top:0"><button type="button" class="btn" onclick="exportBackup()">'+ICONS.download+esc(t("exportBtn"))+'</button><button type="button" class="btn ghost" onclick="document.getElementById(\'importFile\').click()">'+ICONS.upload+esc(t("importBtn"))+'</button></div></div></section>';
   h += '<section class="block"><h3>'+ICONS.alert+esc(tx("settingsTitle"))+'</h3><div class="danger-zone"><div style="font-weight:800;font-size:17px;color:var(--danger)">'+esc(tx("resetTitle"))+'</div><p style="margin:6px 0 14px">'+esc(tx("resetSub"))+'</p><button type="button" class="btn" style="background:var(--danger)" onclick="askReset()">'+esc(tx("resetBtn"))+'</button></div></section>';
   return h;
 }
 function exportBackup(){
+  if(!window.confirm(t("backupWarn") + "\n\nDownload the backup file now?")) return;
   var blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
   var a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -1601,14 +1758,13 @@ document.getElementById("importFile").addEventListener("change", function(){
   var f = this.files && this.files[0];
   this.value = "";
   if(!f) return;
+  if(f.size > 64 * 1024 * 1024){ toast(t("importBad")); return; }
   var rd = new FileReader();
   rd.onload = function(){
     try {
-      var s = JSON.parse(rd.result);
-      if(!s || !Array.isArray(s.members)) throw new Error("bad");
-      var d = defaultState();
-      for(var k in d){ if(s[k] === undefined) s[k] = d[k]; }
-      state = s;
+      var clean = sanitizeBackup(JSON.parse(rd.result));
+      if(!clean) throw new Error("bad");
+      state = clean;
       save(); render(); toast(t("importOk"));
     } catch(e){ toast(t("importBad")); }
   };
