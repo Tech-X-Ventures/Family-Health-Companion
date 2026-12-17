@@ -10,14 +10,14 @@ updates:
     labels:
       - "dependencies"
 
-  # App source dependencies (React client + server actions).
-  - package-ecosystem: "npm"
-    directory: "/source"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
-    labels:
-      - "dependencies"
+  # NOTE: /source is intentionally NOT listed. Its package.json depends on
+  # "@hatch/space-sdk": "file:/opt/hatch/skills/spaces/ts-runtime/dist/space-sdk.tgz"
+  # — an absolute path on the build machine that does not exist on GitHub's
+  # Dependabot runners, so the npm updater fails to resolve the manifest and
+  # reports an error instead of opening PRs (an `ignore:` entry does not help;
+  # resolution happens before ignores are applied). Re-add a /source entry
+  # only if that dependency moves to a registry version or a vendored
+  # in-repo path. Until then, source/ dependency updates are manual.
 
   # GitHub Actions used by any workflows in this repo.
   - package-ecosystem: "github-actions"
