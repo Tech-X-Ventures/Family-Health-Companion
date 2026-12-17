@@ -7,17 +7,53 @@
          'unsafe-inline'; the CSP still blocks injected external scripts,
          objects/plugins, base-tag hijacking and data exfiltration to other
          origins. frame-src data: is only for viewing report PDFs in-app. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob: data:; frame-src data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; frame-src data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#07503a">
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Family Health Companion — परिवार स्वास्थ्य साथी</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet" />
     <style>
+      /* Self-hosted fonts (security round 3): Mukta + Tiro Devanagari Hindi,
+         OFL-licensed, served from docs/fonts/ so no request goes to Google.
+         License texts: fonts/LICENSE-Mukta.txt, fonts/LICENSE-TiroDevanagariHindi.txt */
+      /* devanagari */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/mukta-400-devanagari.woff2") format("woff2");unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+      /* latin-ext */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/mukta-400-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+      /* latin */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/mukta-400-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+      /* devanagari */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/mukta-500-devanagari.woff2") format("woff2");unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+      /* latin-ext */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/mukta-500-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+      /* latin */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:500;font-display:swap;src:url("fonts/mukta-500-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+      /* devanagari */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/mukta-600-devanagari.woff2") format("woff2");unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+      /* latin-ext */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/mukta-600-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+      /* latin */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:600;font-display:swap;src:url("fonts/mukta-600-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+      /* devanagari */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/mukta-700-devanagari.woff2") format("woff2");unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+      /* latin-ext */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/mukta-700-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+      /* latin */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:700;font-display:swap;src:url("fonts/mukta-700-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+      /* devanagari */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:800;font-display:swap;src:url("fonts/mukta-800-devanagari.woff2") format("woff2");unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+      /* latin-ext */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:800;font-display:swap;src:url("fonts/mukta-800-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+      /* latin */
+      @font-face{font-family:"Mukta";font-style:normal;font-weight:800;font-display:swap;src:url("fonts/mukta-800-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+      /* devanagari */
+      @font-face{font-family:"Tiro Devanagari Hindi";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/tiro-devanagari-hindi-400-devanagari.woff2") format("woff2");unicode-range:U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839, U+A8E0-A8FF, U+11B00-11B0A}
+      /* latin-ext */
+      @font-face{font-family:"Tiro Devanagari Hindi";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/tiro-devanagari-hindi-400-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+      /* latin */
+      @font-face{font-family:"Tiro Devanagari Hindi";font-style:normal;font-weight:400;font-display:swap;src:url("fonts/tiro-devanagari-hindi-400-latin.woff2") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
       :root{
         --bg:#edf4f0;
         --bg-soft:#e2eee7;
@@ -378,6 +414,27 @@
       </div>
     </div>
 
+    <!-- Backup password modal (encrypted export / import) -->
+    <div class="modal-back" id="backupPwBack">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h3 id="bpTitle"></h3>
+        <div class="msub" id="bpSub"></div>
+        <div class="field">
+          <label for="bpPw" id="bpPwLabel"></label>
+          <input type="password" id="bpPw" autocomplete="off" />
+        </div>
+        <div class="field" id="bpConfirmField">
+          <label for="bpPw2" id="bpPw2Label"></label>
+          <input type="password" id="bpPw2" autocomplete="off" />
+        </div>
+        <div class="hint" id="bpMsg" role="alert" style="color:var(--danger);font-weight:700"></div>
+        <div class="form-actions">
+          <button type="button" class="btn" id="bpYes"></button>
+          <button type="button" class="btn ghost" id="bpNo"></button>
+        </div>
+      </div>
+    </div>
+
     <input type="file" id="importFile" accept="application/json,.json" style="display:none" />
     <div id="toast" role="status"></div>
 
@@ -461,8 +518,21 @@ var STR = {
     yesDel:"हाँ, हटाएँ", noKeep:"नहीं, रहने दें",
     backupTitle:"डेटा बैकअप",
     backupSub:"आपका सारा डेटा सिर्फ इसी फोन/ब्राउज़र में रहता है। फोन बदलने या ब्राउज़र साफ़ होने से पहले बैकअप ज़रूर लें।",
-    backupWarn:"Warning: this backup file is not encrypted. It contains your family's health data and photos in plain text. Anyone who gets this file can read everything in it. Keep it private and do not share it.",
+    backupWarn:"Warning: this backup file is not encrypted (plain export, no password). It contains your family's health data and photos in plain text. Anyone who gets this file can read everything in it. Keep it private and do not share it.",
     exportBtn:"बैकअप डाउनलोड करें (JSON)", importBtn:"बैकअप से वापस लाएँ",
+    exportEncBtn:"पासवर्ड वाला बैकअप डाउनलोड करें",
+    backupEncNote:"पासवर्ड वाला बैकअप सुरक्षित है — फाइल किसी को मिल भी जाए तो पासवर्ड के बिना कुछ नहीं पढ़ा जा सकता। पासवर्ड याद रखें, भूलने पर बैकअप वापस नहीं खुलेगा।",
+    pwExportTitle:"बैकअप के लिए पासवर्ड रखें",
+    pwImportTitle:"बैकअप का पासवर्ड डालें",
+    pwLabel:"पासवर्ड", pwConfirmLabel:"पासवर्ड फिर से डालें",
+    pwHint:"कम से कम 8 अक्षर। 12 या उससे ज़्यादा अक्षर, अक्षर + अंक + निशान मिलाकर सबसे सुरक्षित रहता है।",
+    pwTooShort:"पासवर्ड कम से कम 8 अक्षर का होना चाहिए।",
+    pwMismatch:"दोनों पासवर्ड एक जैसे नहीं हैं। फिर से डालें।",
+    pwWeak:"यह पासवर्ड कमज़ोर है। लंबा पासवर्ड ज़्यादा सुरक्षित रहेगा। फिर भी इसी पासवर्ड से बैकअप बनाएँ?",
+    pwWrong:"पासवर्ड गलत है, या फाइल खराब हो गई है। फिर से कोशिश करें।",
+    pwDownload:"डाउनलोड करें", pwRestore:"वापस लाएँ",
+    exportEncOk:"पासवर्ड वाला बैकअप डाउनलोड हो गया। पासवर्ड संभालकर रखें।",
+    cryptoUnavailable:"इस ब्राउज़र में पासवर्ड वाला बैकअप नहीं बन सकता (सुरक्षित कनेक्शन चाहिए)।",
     exportOk:"बैकअप फाइल डाउनलोड हो गई।",
     importOk:"बैकअप वापस आ गया।", importBad:"यह फाइल सही बैकअप नहीं लगती।",
     saved:"सहेजा गया", deleted:"हटा दिया गया",
@@ -564,8 +634,21 @@ var STR = {
     yesDel:"Yes, remove", noKeep:"No, keep it",
     backupTitle:"Data backup",
     backupSub:"All your data stays only in this phone/browser. Take a backup before changing phones or clearing the browser.",
-    backupWarn:"Warning: this backup file is not encrypted. It contains your family's health data and photos in plain text. Anyone who gets this file can read everything in it. Keep it private and do not share it.",
+    backupWarn:"Warning: this backup file is not encrypted (plain export, no password). It contains your family's health data and photos in plain text. Anyone who gets this file can read everything in it. Keep it private and do not share it.",
     exportBtn:"Download backup (JSON)", importBtn:"Restore from backup",
+    exportEncBtn:"Download password-protected backup",
+    backupEncNote:"A password-protected backup stays private even if someone gets the file — without the password nothing in it can be read. Remember the password: if you forget it, the backup cannot be opened again.",
+    pwExportTitle:"Set a password for this backup",
+    pwImportTitle:"Enter the backup password",
+    pwLabel:"Password", pwConfirmLabel:"Enter the password again",
+    pwHint:"At least 8 characters. 12 or more, mixing letters, numbers and symbols, is safest.",
+    pwTooShort:"The password must be at least 8 characters long.",
+    pwMismatch:"The two passwords do not match. Please enter them again.",
+    pwWeak:"This password is weak. A longer password would be much safer. Create the backup with this password anyway?",
+    pwWrong:"Wrong password, or the file is damaged. Please try again.",
+    pwDownload:"Download", pwRestore:"Restore",
+    exportEncOk:"Password-protected backup downloaded. Keep the password safe.",
+    cryptoUnavailable:"Password-protected backups are not available in this browser (a secure connection is required).",
     exportOk:"Backup file downloaded.",
     importOk:"Backup restored.", importBad:"That file does not look like a valid backup.",
     saved:"Saved", deleted:"Removed",
@@ -1740,20 +1823,176 @@ function viewMore(){
   if(!ups.length) h += '<div class="empty"><p>'+esc(t("noAppts"))+'</p></div>';
   else { h += '<div class="grid">'; ups.forEach(function(a){ h += apptCardHtml(a); }); h += '</div>'; }
   h += '</section>';
-  h += '<section class="block"><h3>'+ICONS.download+esc(t("backupTitle"))+'</h3><div class="card"><p style="margin-top:0">'+esc(t("backupSub"))+'</p><p class="note-box">'+esc(t("backupWarn"))+'</p><div class="form-actions" style="margin-top:0"><button type="button" class="btn" onclick="exportBackup()">'+ICONS.download+esc(t("exportBtn"))+'</button><button type="button" class="btn ghost" onclick="document.getElementById(\'importFile\').click()">'+ICONS.upload+esc(t("importBtn"))+'</button></div></div></section>';
+  h += '<section class="block"><h3>'+ICONS.download+esc(t("backupTitle"))+'</h3><div class="card"><p style="margin-top:0">'+esc(t("backupSub"))+'</p><p class="note-box">'+esc(t("backupEncNote"))+'</p><p class="note-box">'+esc(t("backupWarn"))+'</p><div class="form-actions" style="margin-top:0"><button type="button" class="btn" onclick="exportEncryptedBackup()">'+ICONS.download+esc(t("exportEncBtn"))+'</button><button type="button" class="btn ghost" onclick="exportBackup()">'+ICONS.download+esc(t("exportBtn"))+'</button><button type="button" class="btn ghost" onclick="document.getElementById(\'importFile\').click()">'+ICONS.upload+esc(t("importBtn"))+'</button></div></div></section>';
   h += '<section class="block"><h3>'+ICONS.alert+esc(tx("settingsTitle"))+'</h3><div class="danger-zone"><div style="font-weight:800;font-size:17px;color:var(--danger)">'+esc(tx("resetTitle"))+'</div><p style="margin:6px 0 14px">'+esc(tx("resetSub"))+'</p><button type="button" class="btn" style="background:var(--danger)" onclick="askReset()">'+esc(tx("resetBtn"))+'</button></div></section>';
   return h;
 }
-function exportBackup(){
-  if(!window.confirm(t("backupWarn") + "\n\nDownload the backup file now?")) return;
-  var blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+/* ---------- password-encrypted backup (security round 3) ---------- */
+/* ENC-BACKUP-BEGIN: pure crypto helpers, no DOM — tests extract this block
+   and run it in Node (globalThis.crypto) for the round-trip checks.
+   Envelope (versioned JSON):
+     { format:"family-health-companion-backup", version:1, encrypted:true,
+       kdf:{ name:"PBKDF2", hash:"SHA-256", iterations:310000, salt:"<b64>" },
+       cipher:{ name:"AES-GCM", iv:"<b64>" }, data:"<b64 ciphertext>" }
+   AES-256-GCM key from PBKDF2-HMAC-SHA-256 (>= 210,000 iterations),
+   random 16-byte salt and 12-byte IV per file. The format+version string
+   is bound as AES-GCM additional data, so header tampering fails too. */
+var ENC_BACKUP_FORMAT = "family-health-companion-backup";
+var ENC_BACKUP_VERSION = 1;
+var ENC_BACKUP_ITERATIONS = 310000;
+function encB64(bytes){
+  var bin = "";
+  for(var i = 0; i < bytes.length; i += 0x8000){
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+function decB64(str){
+  if(typeof str !== "string" || str.length > 96 * 1024 * 1024) throw new Error("bad-base64");
+  var bin = atob(str);
+  var bytes = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+function isEncryptedBackup(obj){
+  return !!(obj && typeof obj === "object" && !Array.isArray(obj) &&
+    obj.format === ENC_BACKUP_FORMAT && obj.encrypted === true);
+}
+/* Returns "short" (must block), "weak" (warn) or "ok". */
+function backupPasswordStrength(pw){
+  if(typeof pw !== "string" || pw.length < 8) return "short";
+  var classes = (/[a-z]/.test(pw) ? 1 : 0) + (/[A-Z]/.test(pw) ? 1 : 0) +
+    (/[0-9]/.test(pw) ? 1 : 0) + (/[^A-Za-z0-9]/.test(pw) ? 1 : 0);
+  if(pw.length < 12 || classes < 3) return "weak";
+  return "ok";
+}
+function encBackupKey(password, salt, iterations){
+  return crypto.subtle.importKey("raw", new TextEncoder().encode(password),
+    "PBKDF2", false, ["deriveKey"]).then(function(base){
+    return crypto.subtle.deriveKey(
+      { name:"PBKDF2", hash:"SHA-256", salt:salt, iterations:iterations },
+      base, { name:"AES-GCM", length:256 }, false, ["encrypt", "decrypt"]);
+  });
+}
+function encBackupAad(){
+  return new TextEncoder().encode(ENC_BACKUP_FORMAT + ":v" + ENC_BACKUP_VERSION);
+}
+function encryptBackupText(plainText, password){
+  var salt = crypto.getRandomValues(new Uint8Array(16));
+  var iv = crypto.getRandomValues(new Uint8Array(12));
+  return encBackupKey(password, salt, ENC_BACKUP_ITERATIONS).then(function(key){
+    return crypto.subtle.encrypt(
+      { name:"AES-GCM", iv:iv, additionalData:encBackupAad() },
+      key, new TextEncoder().encode(plainText));
+  }).then(function(cipherBuf){
+    return {
+      format: ENC_BACKUP_FORMAT, version: ENC_BACKUP_VERSION, encrypted: true,
+      kdf: { name:"PBKDF2", hash:"SHA-256", iterations:ENC_BACKUP_ITERATIONS, salt:encB64(salt) },
+      cipher: { name:"AES-GCM", iv:encB64(iv) },
+      data: encB64(new Uint8Array(cipherBuf))
+    };
+  });
+}
+/* Rejects on wrong password / tampered file (AES-GCM tag check) and on a
+   malformed or unsupported envelope. Never returns partial plaintext. */
+function decryptBackupEnvelope(env, password){
+  if(!isEncryptedBackup(env)) return Promise.reject(new Error("not-encrypted-backup"));
+  if(env.version !== ENC_BACKUP_VERSION) return Promise.reject(new Error("unsupported-version"));
+  var kdf = env.kdf || {}, cipher = env.cipher || {};
+  /* Bound iterations so a hostile file cannot hang the tab for minutes;
+     our own exports use 310,000. */
+  if(kdf.name !== "PBKDF2" || kdf.hash !== "SHA-256" ||
+     typeof kdf.iterations !== "number" || kdf.iterations < 10000 || kdf.iterations > 2000000 ||
+     cipher.name !== "AES-GCM"){
+    return Promise.reject(new Error("unsupported-envelope"));
+  }
+  var salt, iv, data;
+  try { salt = decB64(kdf.salt); iv = decB64(cipher.iv); data = decB64(env.data); }
+  catch(e){ return Promise.reject(new Error("bad-envelope-encoding")); }
+  if(salt.length < 8 || salt.length > 64 || iv.length < 8 || iv.length > 32){
+    return Promise.reject(new Error("bad-envelope-encoding"));
+  }
+  return encBackupKey(password, salt, kdf.iterations).then(function(key){
+    return crypto.subtle.decrypt(
+      { name:"AES-GCM", iv:iv, additionalData:encBackupAad() }, key, data);
+  }).then(function(plainBuf){
+    return new TextDecoder().decode(plainBuf);
+  });
+}
+/* ENC-BACKUP-END */
+
+function downloadBackupFile(text, okMsg){
+  var blob = new Blob([text], { type:"application/json" });
   var a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "family-health-backup-" + todayStr() + ".json";
   document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
-  toast(t("exportOk"));
+  toast(okMsg);
 }
+/* Plain (unencrypted) export — kept for compatibility, warning first. */
+function exportBackup(){
+  if(!window.confirm(t("backupWarn") + "\n\nDownload the backup file now?")) return;
+  downloadBackupFile(JSON.stringify(state, null, 2), t("exportOk"));
+}
+function cryptoAvailable(){
+  return !!(window.crypto && crypto.subtle && crypto.getRandomValues);
+}
+/* Password modal shared by encrypted export (password + confirm) and
+   encrypted import (password only). bpMode: "export" | "import". */
+var bpMode = null, bpEnvelope = null;
+function openBackupPw(mode, envelope){
+  if(!cryptoAvailable()){ toast(t("cryptoUnavailable")); return; }
+  bpMode = mode; bpEnvelope = envelope || null;
+  document.getElementById("bpTitle").textContent = t(mode === "export" ? "pwExportTitle" : "pwImportTitle");
+  document.getElementById("bpSub").textContent = mode === "export" ? t("pwHint") : "";
+  document.getElementById("bpPwLabel").textContent = t("pwLabel");
+  document.getElementById("bpPw2Label").textContent = t("pwConfirmLabel");
+  document.getElementById("bpConfirmField").style.display = mode === "export" ? "" : "none";
+  document.getElementById("bpYes").textContent = t(mode === "export" ? "pwDownload" : "pwRestore");
+  document.getElementById("bpNo").textContent = t("cancel");
+  document.getElementById("bpPw").value = "";
+  document.getElementById("bpPw2").value = "";
+  document.getElementById("bpMsg").textContent = "";
+  document.getElementById("backupPwBack").classList.add("open");
+  document.getElementById("bpPw").focus();
+}
+function closeBackupPw(){
+  document.getElementById("backupPwBack").classList.remove("open");
+  document.getElementById("bpPw").value = "";
+  document.getElementById("bpPw2").value = "";
+  bpMode = null; bpEnvelope = null;
+}
+function exportEncryptedBackup(){ openBackupPw("export"); }
+document.getElementById("bpNo").addEventListener("click", closeBackupPw);
+document.getElementById("backupPwBack").addEventListener("click", function(e){ if(e.target === this) closeBackupPw(); });
+document.getElementById("bpYes").addEventListener("click", function(){
+  var pw = document.getElementById("bpPw").value;
+  var msg = document.getElementById("bpMsg");
+  msg.textContent = "";
+  if(bpMode === "export"){
+    if(backupPasswordStrength(pw) === "short"){ msg.textContent = t("pwTooShort"); return; }
+    if(pw !== document.getElementById("bpPw2").value){ msg.textContent = t("pwMismatch"); return; }
+    if(backupPasswordStrength(pw) === "weak" && !window.confirm(t("pwWeak"))) return;
+    encryptBackupText(JSON.stringify(state, null, 2), pw).then(function(env){
+      closeBackupPw();
+      downloadBackupFile(JSON.stringify(env, null, 2), t("exportEncOk"));
+    }).catch(function(){ msg.textContent = t("cryptoUnavailable"); });
+  } else if(bpMode === "import" && bpEnvelope){
+    var env = bpEnvelope;
+    decryptBackupEnvelope(env, pw).then(function(plainText){
+      /* Decrypted content is still untrusted: H4 sanitizer runs as usual. */
+      var clean = sanitizeBackup(JSON.parse(plainText));
+      if(!clean) throw new Error("bad");
+      state = clean;
+      save(); render(); closeBackupPw(); toast(t("importOk"));
+    }).catch(function(e){
+      /* Wrong password / damaged file: clear error, keep modal open to retry.
+         A decrypted-but-invalid backup is reported as a bad file instead. */
+      msg.textContent = (e && e.message === "bad") ? t("importBad") : t("pwWrong");
+    });
+  }
+});
 document.getElementById("importFile").addEventListener("change", function(){
   var f = this.files && this.files[0];
   this.value = "";
@@ -1762,7 +2001,10 @@ document.getElementById("importFile").addEventListener("change", function(){
   var rd = new FileReader();
   rd.onload = function(){
     try {
-      var clean = sanitizeBackup(JSON.parse(rd.result));
+      var parsed = JSON.parse(rd.result);
+      if(isEncryptedBackup(parsed)){ openBackupPw("import", parsed); return; }
+      /* Old plain backups keep importing exactly as before. */
+      var clean = sanitizeBackup(parsed);
       if(!clean) throw new Error("bad");
       state = clean;
       save(); render(); toast(t("importOk"));
