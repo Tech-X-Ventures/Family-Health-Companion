@@ -231,6 +231,7 @@ const MIME = {
   ".bcmap": "application/octet-stream",
   ".pfb": "application/octet-stream",
   ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
 };
 
 function sendJson(res, status, obj) {
