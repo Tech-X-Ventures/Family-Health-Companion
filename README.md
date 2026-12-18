@@ -1,5 +1,5 @@
 # Family Health Companion — Run it on localhost
-**Live link** - https://family-health-techx.pages.dev/
+**Live link** - https://tech-x-ventures.github.io/Family-Health-Companion/
 
 Tech-X-Ventures' second product, **Family Health Companion** — a family
 health and medicine companion for Indian families, usable by every age
