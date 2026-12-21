@@ -7,17 +7,17 @@
          'unsafe-inline'; the CSP still blocks injected external scripts,
          objects/plugins, base-tag hijacking and data exfiltration to other
          origins. frame-src data: is only for viewing report PDFs in-app. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; frame-src data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; frame-src data:; connect-src 'self' https://bsszivjcccknkutkeoau.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#07503a">
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Family Health Companion — परिवार स्वास्थ्य साथी</title>
-    <meta name="description" content="Medicine proof, vaccines, vitals and emergency care for the whole Indian family — Hindi and English, no login, your data stays on your device." />
+    <meta name="description" content="Medicine proof, vaccines, vitals and emergency care for the whole Indian family — Hindi and English, optional sign-in, your data stays on your device." />
     <link rel="canonical" href="https://tech-x-ventures.github.io/Family-Health-Companion/" />
     <meta property="og:title" content="Family Health Companion" />
-    <meta property="og:description" content="Medicine proof, vaccines, vitals and emergency care for the whole Indian family — Hindi and English, no login, your data stays on your device." />
+    <meta property="og:description" content="Medicine proof, vaccines, vitals and emergency care for the whole Indian family — Hindi and English, optional sign-in, your data stays on your device." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://tech-x-ventures.github.io/Family-Health-Companion/" />
     <meta property="og:image" content="https://tech-x-ventures.github.io/Family-Health-Companion/og-image.png" />
@@ -27,7 +27,7 @@
     <meta property="og:image:alt" content="Family Health Companion — medicine proof, vaccines and vitals for the whole family" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Family Health Companion" />
-    <meta name="twitter:description" content="Medicine proof, vaccines, vitals and emergency care for the whole Indian family — Hindi and English, no login, your data stays on your device." />
+    <meta name="twitter:description" content="Medicine proof, vaccines, vitals and emergency care for the whole Indian family — Hindi and English, optional sign-in, your data stays on your device." />
     <meta name="twitter:image" content="https://tech-x-ventures.github.io/Family-Health-Companion/og-image.png" />
     <style>
       /* Self-hosted fonts (security round 3): Mukta + Tiro Devanagari Hindi,
@@ -343,6 +343,7 @@
       .hist-date:first-child{margin-top:0}
       .note-box{background:var(--accent-soft);border-radius:12px;padding:11px 14px;font-size:14.5px;margin-bottom:14px}
     </style>
+      <link rel="stylesheet" href="auth.css" />
   </head>
   <body>
     <header class="topbar">
@@ -363,6 +364,8 @@
             <span id="speakBtnTxt">आज का हाल सुनिए</span>
           </button>
           <span class="today-chip" id="todayChip"></span>
+          <span class="today-chip" id="techxAccountStatus" data-account-short="1"></span>
+          <button type="button" class="today-chip" id="techxAccountBtn" style="cursor:pointer;color:#fff;font:inherit;">Sign in</button>
         </div>
       </div>
     </header>
@@ -2123,5 +2126,8 @@ document.getElementById("langHi").addEventListener("click", function(){ if(state
 document.getElementById("langEn").addEventListener("click", function(){ if(state.lang !== "en"){ state.lang = "en"; save(); render(); } });
 render();
 </script>
+<script src="auth.js"></script>
+<script src="auth-ui.js"></script>
+<script src="auth-init.js"></script>
 </body>
 </html>
