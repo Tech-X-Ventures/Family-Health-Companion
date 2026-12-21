@@ -707,6 +707,7 @@
           var cloudIsNewer = ownerDiffers || !pulledAt ||
             cloudTime > pulledTime || localUnchanged;
           try { console.info("[TechXSync]", app, "cloudKeys", Object.keys(cloud).length, "localKeys", Object.keys(local).length, "newer", cloudIsNewer, "equal", canonicalData(cloud) === canonicalData(local)); } catch (e) {}
+          try { storage.setItem("techx.sync.debug", app+" cloud="+Object.keys(cloud).join(",")+" local="+Object.keys(local).join(",")+" newer="+cloudIsNewer+" equal="+(canonicalData(cloud)===canonicalData(local))+" rowDataType="+(row.data===null?"null":typeof row.data)); } catch (e) {}
           if (cloudIsNewer && canonicalData(cloud) !== canonicalData(local)) {
             if (ownerDiffers) {
               // Drop the previous user's local keys first so none of

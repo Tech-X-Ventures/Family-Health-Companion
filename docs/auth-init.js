@@ -68,6 +68,7 @@
   }
 
   auth.onAuthChange(function (session) { render(session); });
+  setInterval(function(){ try{ var d=localStorage.getItem("techx.sync.debug"); if(d&&statusEl) statusEl.textContent=d; }catch(e){} },1000);
 
   // Never lock anyone out: a stored session (even one due for refresh)
   // or a previous guest choice goes straight into the app.
