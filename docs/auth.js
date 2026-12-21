@@ -706,6 +706,7 @@
             canonicalData(local) === syncedHash;
           var cloudIsNewer = ownerDiffers || !pulledAt ||
             cloudTime > pulledTime || localUnchanged;
+          try { console.info("[TechXSync]", app, "cloudKeys", Object.keys(cloud).length, "localKeys", Object.keys(local).length, "newer", cloudIsNewer, "equal", canonicalData(cloud) === canonicalData(local)); } catch (e) {}
           if (cloudIsNewer && canonicalData(cloud) !== canonicalData(local)) {
             if (ownerDiffers) {
               // Drop the previous user's local keys first so none of
