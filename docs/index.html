@@ -731,6 +731,8 @@ var UIP = [
 var REL_KEYS = ["relSelf","relSpouse","relFather","relMother","relSon","relDaughter","relGrandfather","relGrandmother","relBrother","relSister","relOther"];
 var LS_KEY = "fhc_standalone_v1";
 
+var SAFE_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
+var MAX_DATA_URL_CHARS = 14 * 1024 * 1024;
 var state = loadState();
 var view = "home";
 var vaxMemberId = null;
