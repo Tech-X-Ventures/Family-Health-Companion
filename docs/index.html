@@ -7,7 +7,7 @@
          'unsafe-inline'; the CSP still blocks injected external scripts,
          objects/plugins, base-tag hijacking and data exfiltration to other
          origins. frame-src data: is only for viewing report PDFs in-app. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; frame-src data:; connect-src 'self' https://bsszivjcccknkutkeoau.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; frame-src data:; connect-src 'self' https://api.github.com https://bsszivjcccknkutkeoau.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'" />
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#07503a">
@@ -366,6 +366,7 @@
           </button>
           <span class="today-chip" id="todayChip"></span>
           <span class="today-chip" id="techxAccountStatus" data-account-short="1"></span>
+          <a class="techx-download-latest" data-techx-download="Family-Health-Companion" href="https://github.com/Tech-X-Ventures/Family-Health-Companion/releases/latest" target="_blank" rel="noopener noreferrer" style="--techx-download-bg:#15803d" aria-label="Download latest version for Android"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m0 0L4.8 6.8M8 10l3.2-3.2M3 13.5h10"/></svg><span>Download latest version</span><span class="techx-download-version">Android</span></a>
           <button type="button" class="today-chip" id="techxAccountBtn" style="cursor:pointer;color:#fff;font:inherit;">Sign in</button>
         </div>
       </div>
@@ -2132,5 +2133,6 @@ render();
 <script src="auth-v9.js"></script>
 <script src="auth-ui-v9.js"></script>
 <script src="auth-init-v9.js"></script>
+<script src="download-latest.js" defer></script>
 </body>
 </html>
