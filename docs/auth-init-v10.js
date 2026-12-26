@@ -176,6 +176,7 @@
     try { guest = !!sessionStorage.getItem(GUEST_KEY); } catch (e) {}
     render(stored);
     if (!stored && !guest) login.open();
+    document.body.classList.remove('techx-booting'); var _b=document.getElementById('techx-boot'); if(_b)_b.remove(); // techxBootDone: reveal only after auth decision
     auth.getValidSession().then(function (session) {
       if (session) {
         ensurePhoneThen(session, function () { startSignedIn(session); });
