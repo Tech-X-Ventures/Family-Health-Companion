@@ -8,8 +8,9 @@
    restored) session without one is asked before entering. */
 (function () {
   "use strict";
-  // .v2: old guest choice reset once, so sign-in shows first after this update; a new guest choice is respected.
-  var GUEST_KEY = "techx.guest.family.v2";
+  // Session-only guest: sign-in shows first on every fresh open; guest choice lasts only this session.
+  var GUEST_KEY = "techx.guest.family.session";
+  try { localStorage.removeItem("techx.guest.family.v2"); localStorage.removeItem("techx.guest.family"); } catch (e) {}
   var FAMILY_URL = "https://tech-x-ventures.github.io/Family-Health-Companion/";
   var auth = TechXAuth.create({
     projectUrl: "https://bsszivjcccknkutkeoau.supabase.co",
@@ -59,7 +60,7 @@
       ensurePhoneThen(session, function () { startSignedIn(session); });
     },
     onGuest: function () {
-      try { localStorage.setItem(GUEST_KEY, "1"); } catch (e) {}
+      try { sessionStorage.setItem(GUEST_KEY, "1"); } catch (e) {}
       render(null);
     }
   });
@@ -69,7 +70,7 @@
       if (currentSession) {
         auth.signOut().then(function () {
           // Sign-in page shows again after sign out.
-          try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
+          try { sessionStorage.removeItem(GUEST_KEY); } catch (e) {}
           render(null);
           login.open(); // sign-in page shows again after sign out
         });
@@ -136,7 +137,7 @@
         onDone: function (phone) { pass(phone); },
         onCancel: function () {
           auth.signOut().then(function () {
-            try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
+            try { sessionStorage.removeItem(GUEST_KEY); } catch (e) {}
             render(null);
             login.open(); // sign-in page shows again after sign out
           });
@@ -148,7 +149,7 @@
         onDone: function (phone) { pass(phone); },
         onCancel: function () {
           auth.signOut().then(function () {
-            try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
+            try { sessionStorage.removeItem(GUEST_KEY); } catch (e) {}
             render(null);
             login.open(); // sign-in page shows again after sign out
           });
@@ -158,7 +159,7 @@
   }
 
   function startSignedIn(session) {
-    try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
+    try { sessionStorage.removeItem(GUEST_KEY); } catch (e) {}
     render(session);
     auth.syncProfile("family"); // user database row, fire-and-forget
     auth.startDataSync("family"); // app data sync; its owner guard
@@ -172,7 +173,7 @@
     var stored = null;
     try { stored = auth.getSession(); } catch (e) {}
     var guest = false;
-    try { guest = !!localStorage.getItem(GUEST_KEY); } catch (e) {}
+    try { guest = !!sessionStorage.getItem(GUEST_KEY); } catch (e) {}
     render(stored);
     if (!stored && !guest) login.open();
     auth.getValidSession().then(function (session) {
