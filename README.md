@@ -5,7 +5,7 @@ Tech-X-Ventures' second product, **Family Health Companion** — a family
 health and medicine companion for Indian families, usable by every age
 group. This folder is for running it on your own computer.
 
-## What it can do (current version, v1.0.0)
+## What it can do (current version, v1.0.15)
 
 - **Family members of all ages** — children, parents, grandparents, each
   with their own medicines, doses and health records
@@ -40,6 +40,13 @@ group. This folder is for running it on your own computer.
 - **English by default** — with a हिंदी/English toggle in the header
 - **Reset all data** — Settings (gear button) holds a red reset button;
   it asks for confirmation first and wipes the whole family workspace
+- **Optional sign-in (live website)** — continue with Google, or sign in
+  with a 6-digit code emailed to you, to sync your family records to
+  your Tech-X-Ventures account and restore them on another device.
+  A phone number is required for your account. Family Health never
+  sees your Google password. Guest use keeps working without an
+  account (and without a phone number), with data staying on that
+  device
 
 ## What's in this folder
 
@@ -95,8 +102,11 @@ change the server source.
   be tested headlessly. On a phone it opens the rear camera in the page.
 - **Calling** opens the phone dialer with a `tel:` link — it cannot place a
   call by itself, and it cannot be tested in a headless browser.
-- **No login, no sync** — this copy is only on your computer. There is no
-  account and no cloud backup; export your data with the in-app JSON
-  backup if you need it.
+- **Local copy vs live website** — this folder copy runs only on your
+  computer, with no account and no sync; export your data with the
+  in-app JSON backup if you need it. On the live website, sign-in is
+  optional: continue with Google or use an emailed 6-digit code to
+  sync to your account (a phone number is required for your
+  account), or keep using it as a guest on that device.
 - **No AI, no photo judgement** — the app never decides whether a photo
   shows the right medicine. That verdict is always a family member's.
