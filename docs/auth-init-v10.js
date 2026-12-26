@@ -8,7 +8,8 @@
    restored) session without one is asked before entering. */
 (function () {
   "use strict";
-  var GUEST_KEY = "techx.guest.family";
+  // .v2: old guest choice reset once, so sign-in shows first after this update; a new guest choice is respected.
+  var GUEST_KEY = "techx.guest.family.v2";
   var FAMILY_URL = "https://tech-x-ventures.github.io/Family-Health-Companion/";
   var auth = TechXAuth.create({
     projectUrl: "https://bsszivjcccknkutkeoau.supabase.co",
@@ -67,9 +68,10 @@
     buttonEl.addEventListener("click", function () {
       if (currentSession) {
         auth.signOut().then(function () {
-          // Stay in the app as a guest; do not reopen the login screen.
-          try { localStorage.setItem(GUEST_KEY, "1"); } catch (e) {}
+          // Sign-in page shows again after sign out.
+          try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
           render(null);
+          login.open(); // sign-in page shows again after sign out
         });
       } else {
         login.open();
@@ -134,8 +136,9 @@
         onDone: function (phone) { pass(phone); },
         onCancel: function () {
           auth.signOut().then(function () {
-            try { localStorage.setItem(GUEST_KEY, "1"); } catch (e) {}
+            try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
             render(null);
+            login.open(); // sign-in page shows again after sign out
           });
         }
       });
@@ -145,8 +148,9 @@
         onDone: function (phone) { pass(phone); },
         onCancel: function () {
           auth.signOut().then(function () {
-            try { localStorage.setItem(GUEST_KEY, "1"); } catch (e) {}
+            try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
             render(null);
+            login.open(); // sign-in page shows again after sign out
           });
         }
       });
