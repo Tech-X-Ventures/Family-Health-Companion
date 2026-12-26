@@ -1,0 +1,31 @@
+{
+  "name": "Family Health & Medicine Companion",
+  "short_name": "Family Health",
+  "id": "/Family-Health-Companion/",
+  "start_url": "/Family-Health-Companion/",
+  "scope": "/Family-Health-Companion/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#07503a",
+  "description": "Medicine reminders with dose proof, family health records and care tracking in Hindi and English. By Tech-X-Ventures.",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
