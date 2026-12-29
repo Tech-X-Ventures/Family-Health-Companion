@@ -128,7 +128,7 @@
     var local = savedLocalPhone();
     if (local) { pass(local); return; }
     var profilePromise = auth.getProfile
-      ? auth.getProfile() : Promise.resolve(null);
+      ? auth.getProfile("family") : Promise.resolve(null);
     profilePromise.then(function (row) {
       var remote = row ? TechXAuthUI.normalizePhone(row.phone || "") : "";
       if (remote) { pass(remote); return; }

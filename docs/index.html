@@ -582,7 +582,7 @@ var STR = {
     whoSelf:"खुद ने ली",
     micUnsupported:"इस ब्राउज़र में बोलकर लिखना नहीं चलता।",
     listening:"सुन रहे हैं… बोलिए",
-    foot:"अतिथि के रूप में डेटा इसी डिवाइस के ब्राउज़र में रहता है। किसी भी डिवाइस पर सिंक और रिस्टोर करने के लिए Google से या ईमेल पर आए 6-अंकों के कोड से साइन इन करें — आपके अकाउंट के लिए फ़ोन नंबर ज़रूरी है। यह ऐप डॉक्टर की सलाह का विकल्प नहीं है। Family Health Companion v1.0.15.",
+    foot:"अतिथि के रूप में डेटा इसी डिवाइस के ब्राउज़र में रहता है। किसी भी डिवाइस पर सिंक और रिस्टोर करने के लिए Google से या ईमेल पर आए 6-अंकों के कोड से साइन इन करें — आपके अकाउंट के लिए फ़ोन नंबर ज़रूरी है। यह ऐप डॉक्टर की सलाह का विकल्प नहीं है। Family Health Companion v1.0.17.",
     todayWord:"आज", tomorrow:"कल",
     speakGreet:"नमस्ते। आज का हाल इस प्रकार है।",
     speakNoDose:"आज कोई दवाई तय नहीं है।",
@@ -698,7 +698,7 @@ var STR = {
     whoSelf:"Took it themselves",
     micUnsupported:"Voice typing is not supported in this browser.",
     listening:"Listening… please speak",
-    foot:"As a guest, data stays in this device's browser. Sign in with Google or an emailed 6-digit code to sync and restore it on any device — a phone number is required for your account. This app does not replace a doctor's advice. Family Health Companion v1.0.15.",
+    foot:"As a guest, data stays in this device's browser. Sign in with Google or an emailed 6-digit code to sync and restore it on any device — a phone number is required for your account. This app does not replace a doctor's advice. Family Health Companion v1.0.17.",
     todayWord:"Today", tomorrow:"Tomorrow",
     speakGreet:"Namaste. Here is today's summary.",
     speakNoDose:"No medicines are scheduled for today.",
@@ -772,7 +772,7 @@ function loadState(){
   return defaultState();
 }
 function save(){
-  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); return true; }
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); if(typeof syncReminders==="function") syncReminders(); return true; }
   catch(e){ toast(t("storageFull")); return false; }
 }
 function t(k){ return (STR[state.lang] && STR[state.lang][k]) || STR.en[k] || k; }
@@ -1864,6 +1864,7 @@ function viewMore(){
   if(!ups.length) h += '<div class="empty"><p>'+esc(t("noAppts"))+'</p></div>';
   else { h += '<div class="grid">'; ups.forEach(function(a){ h += apptCardHtml(a); }); h += '</div>'; }
   h += '</section>';
+  h += reminderSectionHtml();
   h += '<section class="block"><h3>'+ICONS.download+esc(t("backupTitle"))+'</h3><div class="card"><p style="margin-top:0">'+esc(t("backupSub"))+'</p><p class="note-box">'+esc(t("backupEncNote"))+'</p><p class="note-box">'+esc(t("backupWarn"))+'</p><div class="form-actions" style="margin-top:0"><button type="button" class="btn" onclick="exportEncryptedBackup()">'+ICONS.download+esc(t("exportEncBtn"))+'</button><button type="button" class="btn ghost" onclick="exportBackup()">'+ICONS.download+esc(t("exportBtn"))+'</button><button type="button" class="btn ghost" onclick="document.getElementById(\'importFile\').click()">'+ICONS.upload+esc(t("importBtn"))+'</button></div></div></section>';
   h += '<section class="block"><h3>'+ICONS.alert+esc(tx("settingsTitle"))+'</h3><div class="danger-zone"><div style="font-weight:800;font-size:17px;color:var(--danger)">'+esc(tx("resetTitle"))+'</div><p style="margin:6px 0 14px">'+esc(tx("resetSub"))+'</p><button type="button" class="btn" style="background:var(--danger)" onclick="askReset()">'+esc(tx("resetBtn"))+'</button></div></section>';
   return h;
@@ -2144,14 +2145,94 @@ function bindMics(root){
   }
 }
 
+
+/* ---------- medicine reminders (Android app bridge) ---------- */
+var REM_KEY = "fhc_reminders_on";
+var remSyncTimer = null;
+function reminderBridge(){ return window.AndroidReminders || null; }
+function remindersOn(){ try{ return localStorage.getItem(REM_KEY) === "1"; }catch(e){ return false; } }
+function buildReminders(){
+  var out = [], now = Date.now();
+  state.medicines.forEach(function(med){
+    var member = memberById(med.memberId);
+    med.times.forEach(function(tm){
+      var p = tm.split(":");
+      for(var add = 0; add < 8; add++){
+        var dateS = addDays(todayStr(), add);
+        if(!medActiveOn(med, dateS)) continue;
+        var dt = parseD(dateS); dt.setHours(+p[0], +p[1] || 0, 0, 0);
+        if(dt.getTime() <= now) continue;
+        var body = med.name + (med.dose ? " " + med.dose : "") + (member ? " for " + member.name : "");
+        out.push({ id: med.id + "-" + tm, title: "Medicine time", body: body,
+          trigger: dt.getTime(), repeatDays: med.freq === "alt" ? 2 : 1,
+          end: med.end ? parseD(med.end).getTime() + 86399000 : 0 });
+        break;
+      }
+    });
+  });
+  return out.slice(0, 100);
+}
+function syncReminders(){
+  if(!remindersOn() || !reminderBridge()) return;
+  clearTimeout(remSyncTimer);
+  remSyncTimer = setTimeout(function(){
+    try{ reminderBridge().setReminders(JSON.stringify(buildReminders())); }catch(e){}
+  }, 300);
+}
+function enableReminders(){
+  try{ localStorage.setItem(REM_KEY, "1"); }catch(e){}
+  syncReminders();
+  toast("Medicine reminders are on.");
+  render();
+}
+window.__reminderPermissionResult = function(granted){
+  if(granted){ enableReminders(); }
+  else {
+    try{ localStorage.removeItem(REM_KEY); }catch(e){}
+    toast("Notification permission was not given, so reminders stay off.");
+    render();
+  }
+};
+function setRemindersToggle(el){
+  if(el.checked){
+    var bridge = reminderBridge();
+    if(!bridge){
+      el.checked = false;
+      toast("Reminders work in the Android app.");
+      return;
+    }
+    if(bridge.hasPermission()){ enableReminders(); }
+    else { el.checked = false; bridge.requestPermission(); }
+  } else {
+    try{ localStorage.removeItem(REM_KEY); }catch(e){}
+    if(reminderBridge()){ try{ reminderBridge().cancelAll(); }catch(e){} }
+    toast("Medicine reminders are off.");
+    render();
+  }
+}
+function reminderSectionHtml(){
+  var bridge = reminderBridge(), on = remindersOn() && !!bridge;
+  var note = !bridge ? "Reminders work in the Android app."
+    : on ? "On. You will get a notification at each medicine time, even when the app is closed."
+    : "Get a notification at each medicine time, even when the app is closed.";
+  var h = '<section class="block"><h3>' + ICONS.clock + 'Medicine reminders</h3><div class="card">';
+  h += '<label style="display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:700;font-size:16px">';
+  h += '<input type="checkbox" id="remToggle" style="width:22px;height:22px;accent-color:var(--brand)"'
+     + (on ? " checked" : "") + ' onchange="setRemindersToggle(this)" />Medicine reminders</label>';
+  h += '<p style="margin:10px 0 0;color:var(--muted-solid)">' + esc(note) + '</p>';
+  h += '</div></section>';
+  return h;
+}
+
 /* ---------- LANGUAGE + INIT ---------- */
 document.getElementById("langHi").addEventListener("click", function(){ if(state.lang !== "hi"){ state.lang = "hi"; save(); render(); } });
 document.getElementById("langEn").addEventListener("click", function(){ if(state.lang !== "en"){ state.lang = "en"; save(); render(); } });
 render();
+syncReminders();
 </script>
-<script src="auth-v10.js"></script>
+<script src="auth-v10.js?v=1.0.17"></script>
 <script src="auth-ui-v10.js"></script>
-<script src="auth-init-v10.js?v=4"></script>
+<script src="auth-init-v10.js?v=1.0.17"></script>
 <script src="download-latest.js?v=3" defer></script>
 </body>
 </html>
