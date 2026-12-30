@@ -10,6 +10,12 @@
   "use strict";
   // Session-only guest: sign-in shows first on every fresh open; guest choice lasts only this session.
   var GUEST_KEY = "techx.guest.family.session";
+  // Phone privacy: delete any account phone number an older
+  // version saved on this device; it is never stored or shown.
+  try {
+    localStorage.removeItem("techx.profile.phone");
+    localStorage.removeItem("techx.profile.pendingPhone");
+  } catch (e) {}
   try { localStorage.removeItem("techx.guest.family.v2"); localStorage.removeItem("techx.guest.family"); } catch (e) {}
   var FAMILY_URL = "https://tech-x-ventures.github.io/Family-Health-Companion/";
   var auth = TechXAuth.create({
@@ -20,18 +26,20 @@
   var statusEl = document.getElementById("techxAccountStatus");
   var buttonEl = document.getElementById("techxAccountBtn");
   var currentSession = null;
+  var phoneSaved = false; // account status shows words, never digits
 
   function render(session) {
     currentSession = session || null;
+    if (!currentSession) phoneSaved = false;
     var email = currentSession && currentSession.user &&
       currentSession.user.email;
     var displayName = currentSession && currentSession.user &&
       currentSession.user.name;
     if (statusEl) {
       statusEl.textContent = statusEl.getAttribute("data-account-short")
-        ? (email || "Not signed in")
+        ? (email ? email + (phoneSaved ? " · Phone saved" : "") : "Not signed in")
         : email
-        ? "Signed in as " + email
+        ? "Signed in as " + email + (phoneSaved ? " · Phone saved" : "")
         : "Sign in to continue. Your data stays private to your account.";
     }
     if (buttonEl) {
@@ -111,22 +119,15 @@
   // gated. Signing out from the step returns to guest use.
   function ensurePhoneThen(session, proceed) {
     var u = (session && session.user) || {};
-    function savedLocalPhone() {
-      try {
-        if (localStorage.getItem("techx.profile.owner") !== u.id) return "";
-        return TechXAuthUI.normalizePhone(
-          localStorage.getItem("techx.profile.phone") || "");
-      } catch (e) { return ""; }
-    }
     function pass(phone) {
+      // Phone privacy: kept in memory only for the profile sync,
+      // never stored on this device or shown.
+      if (auth.setPendingPhone) auth.setPendingPhone(phone);
       try {
-        localStorage.setItem("techx.profile.phone", phone);
         if (u.id) localStorage.setItem("techx.profile.owner", u.id);
       } catch (e) {}
       proceed();
     }
-    var local = savedLocalPhone();
-    if (local) { pass(local); return; }
     var profilePromise = auth.getProfile
       ? auth.getProfile("family") : Promise.resolve(null);
     profilePromise.then(function (row) {
@@ -159,6 +160,7 @@
   }
 
   function startSignedIn(session) {
+    phoneSaved = true;
     try { sessionStorage.removeItem(GUEST_KEY); } catch (e) {}
     render(session);
     auth.syncProfile("family"); // user database row, fire-and-forget
@@ -204,22 +206,16 @@
       // Google profile name wins; a name typed on the login screen
       // before redirecting is only a fallback. Details saved by a
       // previous account on this device are replaced, never reused.
-      var pendingName = "", pendingPhone = "";
+      var pendingName = "";
       try {
         pendingName = localStorage.getItem("techx.profile.pendingName") || "";
-        pendingPhone = localStorage.getItem("techx.profile.pendingPhone") || "";
         localStorage.removeItem("techx.profile.pendingName");
+        // Phone privacy: no number is carried through storage.
         localStorage.removeItem("techx.profile.pendingPhone");
+        localStorage.removeItem("techx.profile.phone");
         var gName = u.name || pendingName ||
           String(u.email || "Family Health user").split("@")[0];
         localStorage.setItem("techx.profile.name", gName);
-        pendingPhone = TechXAuthUI.normalizePhone(pendingPhone);
-        if (pendingPhone) {
-          localStorage.setItem("techx.profile.phone", pendingPhone);
-        } else if (localStorage.getItem("techx.profile.owner") !== u.id) {
-          // A previous account's phone must not follow this user.
-          localStorage.removeItem("techx.profile.phone");
-        }
         if (u.id) localStorage.setItem("techx.profile.owner", u.id);
       } catch (e) {}
       ensurePhoneThen(result.session, function () {

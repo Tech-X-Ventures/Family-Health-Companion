@@ -268,7 +268,6 @@
     // profiles row by syncProfile so the user can be reached later.
     // Returning users get the fields prefilled from this device.
     var NAME_KEY = "techx.profile.name";
-    var PHONE_KEY = "techx.profile.phone";
     var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     function profileStore(key, value) {
@@ -282,10 +281,12 @@
     }
 
     function prefillProfile() {
+      // Phone privacy: the phone field always opens empty. The
+      // number is never saved on this device or shown back.
+      try { profileStore("techx.profile.phone", ""); } catch (e) {}
       var savedName = profileStore(NAME_KEY);
-      var savedPhone = profileStore(PHONE_KEY);
       if (savedName && !nameInput.value) nameInput.value = savedName;
-      if (savedPhone && !phoneInput.value) phoneInput.value = savedPhone;
+      phoneInput.value = "";
     }
 
     function normalizePhone(phone) {
@@ -515,7 +516,7 @@
         return;
       }
       profileStore(NAME_KEY, name);
-      profileStore(PHONE_KEY, phone);
+      if (auth.setPendingPhone) auth.setPendingPhone(phone);
       setState("sending");
       continueBtn.disabled = true;
       continueBtn.textContent = "Sending code...";
@@ -556,7 +557,9 @@
         googleBtn.disabled = true;
         profileStore("techx.profile.pendingName",
           nameDirty ? nameInput.value.trim().replace(/\s+/g, " ") : "");
-        profileStore("techx.profile.pendingPhone", phone);
+        // Phone privacy: the typed number is not carried through
+        // storage to the Google return; if the account has no
+        // phone saved, the phone step asks after sign-in.
         announce("Taking you to Google to sign in.");
         auth.signInWithGoogle(googleRedirectUrl);
       });
@@ -638,8 +641,7 @@
       setState("phone");
       gatePhoneError.textContent = "";
       gatePhoneInput.removeAttribute("aria-invalid");
-      var saved = profileStore(PHONE_KEY);
-      gatePhoneInput.value = saved || phoneInput.value || "";
+      gatePhoneInput.value = ""; // never prefilled: phone privacy
       gateCancelBtn.hidden = !phoneGate.onCancel;
       announce("Add your phone number to continue.");
       setTimeout(function () { gatePhoneInput.focus(); }, 50);
@@ -658,8 +660,8 @@
       }
       gatePhoneError.textContent = "";
       gatePhoneInput.removeAttribute("aria-invalid");
-      profileStore(PHONE_KEY, phone);
-      phoneInput.value = phone;
+      if (auth.setPendingPhone) auth.setPendingPhone(phone);
+      phoneInput.value = "";
       var gate = phoneGate;
       phoneGate = null;
       close();
