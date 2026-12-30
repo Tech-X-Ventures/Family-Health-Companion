@@ -150,19 +150,19 @@
             '<form class="txa-email-form" novalidate>' +
               '<div class="txa-field">' +
                 '<input type="text" class="txa-name" placeholder=" " ' +
-                'autocomplete="name" autocapitalize="words" ' +
+                'autocomplete="off" autocapitalize="words" ' +
                 'spellcheck="false" aria-label="Your name" aria-required="true">' +
                 '<label>Your name</label>' +
               '</div>' +
               '<div class="txa-field">' +
                 '<input type="tel" class="txa-phone" placeholder=" " ' +
-                'autocomplete="tel" inputmode="tel" ' +
+                'autocomplete="off" inputmode="tel" ' +
                 'spellcheck="false" aria-label="Phone number" aria-required="true">' +
                 '<label>Phone number</label>' +
               '</div>' +
               '<div class="txa-field">' +
                 '<input type="email" class="txa-email" placeholder=" " ' +
-                'autocomplete="email" inputmode="email" autocapitalize="none" ' +
+                'autocomplete="off" inputmode="email" autocapitalize="none" ' +
                 'spellcheck="false" aria-label="Email address" aria-required="true">' +
                 '<label>Email address</label>' +
               '</div>' +
@@ -204,7 +204,7 @@
             '<form class="txa-phone-form" novalidate>' +
               '<div class="txa-field">' +
                 '<input type="tel" class="txa-gate-phone" placeholder=" " ' +
-                'autocomplete="tel" inputmode="tel" ' +
+                'autocomplete="off" inputmode="tel" ' +
                 'spellcheck="false" aria-label="Phone number" aria-required="true">' +
                 '<label>Phone number</label>' +
               '</div>' +
@@ -267,7 +267,6 @@
     // login, name/phone are saved locally and written to the
     // profiles row by syncProfile so the user can be reached later.
     // Returning users get the fields prefilled from this device.
-    var NAME_KEY = "techx.profile.name";
     var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     function profileStore(key, value) {
@@ -281,11 +280,18 @@
     }
 
     function prefillProfile() {
-      // Phone privacy: the phone field always opens empty. The
-      // number is never saved on this device or shown back.
-      try { profileStore("techx.profile.phone", ""); } catch (e) {}
-      var savedName = profileStore(NAME_KEY);
-      if (savedName && !nameInput.value) nameInput.value = savedName;
+      // Name/email/phone privacy: the sign-in fields always open
+      // empty. Nothing typed at sign-in is saved on this device
+      // or shown back before login; older saved values are deleted.
+      try {
+        profileStore("techx.profile.name", "");
+        profileStore("techx.profile.email", "");
+        profileStore("techx.profile.pendingName", "");
+        profileStore("techx.profile.pendingEmail", "");
+        profileStore("techx.profile.phone", "");
+      } catch (e) {}
+      nameInput.value = "";
+      emailInput.value = "";
       phoneInput.value = "";
     }
 
@@ -515,7 +521,7 @@
         emailInput.focus();
         return;
       }
-      profileStore(NAME_KEY, name);
+      if (auth.setPendingName) auth.setPendingName(name);
       if (auth.setPendingPhone) auth.setPendingPhone(phone);
       setState("sending");
       continueBtn.disabled = true;
@@ -555,8 +561,10 @@
         }
         formError.textContent = "";
         googleBtn.disabled = true;
-        profileStore("techx.profile.pendingName",
-          nameDirty ? nameInput.value.trim().replace(/\s+/g, " ") : "");
+        // Name privacy: a typed name is not carried through
+        // storage to the Google return; the Google account name
+        // is used instead.
+        profileStore("techx.profile.pendingName", "");
         // Phone privacy: the typed number is not carried through
         // storage to the Google return; if the account has no
         // phone saved, the phone step asks after sign-in.

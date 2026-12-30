@@ -15,6 +15,10 @@
   try {
     localStorage.removeItem("techx.profile.phone");
     localStorage.removeItem("techx.profile.pendingPhone");
+    localStorage.removeItem("techx.profile.name");
+    localStorage.removeItem("techx.profile.email");
+    localStorage.removeItem("techx.profile.pendingName");
+    localStorage.removeItem("techx.profile.pendingEmail");
   } catch (e) {}
   try { localStorage.removeItem("techx.guest.family.v2"); localStorage.removeItem("techx.guest.family"); } catch (e) {}
   var FAMILY_URL = "https://tech-x-ventures.github.io/Family-Health-Companion/";
@@ -206,16 +210,16 @@
       // Google profile name wins; a name typed on the login screen
       // before redirecting is only a fallback. Details saved by a
       // previous account on this device are replaced, never reused.
-      var pendingName = "";
       try {
-        pendingName = localStorage.getItem("techx.profile.pendingName") || "";
         localStorage.removeItem("techx.profile.pendingName");
+        localStorage.removeItem("techx.profile.name");
+        localStorage.removeItem("techx.profile.email");
+        localStorage.removeItem("techx.profile.pendingEmail");
         // Phone privacy: no number is carried through storage.
         localStorage.removeItem("techx.profile.pendingPhone");
         localStorage.removeItem("techx.profile.phone");
-        var gName = u.name || pendingName ||
-          String(u.email || "Family Health user").split("@")[0];
-        localStorage.setItem("techx.profile.name", gName);
+        // Name privacy: the Google name stays on the account
+        // session only; it is never saved on this device.
         if (u.id) localStorage.setItem("techx.profile.owner", u.id);
       } catch (e) {}
       ensurePhoneThen(result.session, function () {

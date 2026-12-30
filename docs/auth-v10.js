@@ -63,14 +63,25 @@
     // profile sync that saves it to the account. Any number an
     // older version saved on this device is deleted on load.
     var pendingPhone = "";
+    var pendingName = "";
     try {
       if (storage) {
         storage.removeItem("techx.profile.phone");
         storage.removeItem("techx.profile.pendingPhone");
+        storage.removeItem("techx.profile.name");
+        storage.removeItem("techx.profile.email");
+        storage.removeItem("techx.profile.pendingName");
+        storage.removeItem("techx.profile.pendingEmail");
       }
     } catch (e) {}
     function setPendingPhone(phone) {
       pendingPhone = phone ? String(phone).trim() : "";
+    }
+    // Name privacy (30 Dec 2026): like the phone, the typed name
+    // lives only in memory until profile sync; it is never saved
+    // on this device or prefilled before sign-in.
+    function setPendingName(name) {
+      pendingName = name ? String(name).trim() : "";
     }
 
     function readStoredSession() {
@@ -370,6 +381,7 @@
       });
       try { if (storage) storage.removeItem(OAUTH_INTENT_KEY); } catch (e) {}
       pendingPhone = "";
+      pendingName = "";
       storeSession(null); // local sign-out always succeeds
       if (!session || !session.accessToken) {
         return Promise.resolve({ remoteOk: false });
@@ -481,7 +493,7 @@
       // for this user. The Google profile name on the session wins.
       var profileOwner = storedProfile("techx.profile.owner");
       var storedIsMine = !profileOwner || profileOwner === session.user.id;
-      var storedName = storedIsMine ? storedProfile("techx.profile.name") : "";
+      var storedName = pendingName; // memory only, never device storage
       var profileName = session.user.name || storedName;
       if (profileName) body.name = profileName;
       // Phone comes only from memory (just typed / just
@@ -963,6 +975,7 @@
       onAuthChange: onAuthChange,
       syncProfile: syncProfile,
       setPendingPhone: setPendingPhone,
+      setPendingName: setPendingName,
       getProfile: getProfile,
       startDataSync: startDataSync,
       isExpired: function (session) { return isExpired(session || readStoredSession(), 0); }
