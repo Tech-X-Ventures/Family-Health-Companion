@@ -424,6 +424,6 @@ function SettingsSection({ lang, onDone }: { lang: Lang; onDone: () => void }) {
           </>
         )}
       </div>
-    </section>
+    <p className="mt-6 text-center text-sm text-[var(--dim)]">© 2026–2027 Tech-X-Ventures. All rights reserved.</p></section>
   );
 }
