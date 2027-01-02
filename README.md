@@ -110,3 +110,9 @@ change the server source.
   account), or keep using it as a guest on that device.
 - **No AI, no photo judgement** — the app never decides whether a photo
   shows the right medicine. That verdict is always a family member's.
+
+
+## License
+Copyright (c) 2026-2027 Tech-X-Ventures.
+The source code of Family Health Companion is released under the [MIT License](LICENSE).
+The Tech-X-Ventures name, logo, branding and product content are not covered by the MIT License. All rights reserved.
